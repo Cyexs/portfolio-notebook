@@ -1,0 +1,2086 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15241F">
+<meta name="description" content="A personal portfolio notebook that tracks your holdings, monthly contributions, gold and the USD/TRY rate.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portfolio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64-v2.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Portfolio Notebook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<style>
+/* Layout: one-column phone ledger, sticky total on top, four-tab bar at the bottom; widens to a centered 34rem column on desktop. */
+:root {
+  --bg: #EEF2EF;
+  --surface: #FFFFFF;
+  --surface-2: #E3E9E5;
+  --ink: #15241F;
+  --ink-2: #56655F;
+  --line: #D3DBD6;
+  --accent: #0D6E5A;
+  --accent-ink: #FFFFFF;
+  --c-kuresel: #2F66C9;
+  --c-bist: #C9533A;
+  --c-kira: #0D8A6E;
+  --c-altin: #B98A1F;
+  --good: #11795C;
+  --bad: #B83B2C;
+  --good-bg: #DDF0E8;
+  --bad-bg: #F6E1DD;
+  --shadow: 0 1px 2px rgba(21,36,31,.06), 0 6px 20px rgba(21,36,31,.06);
+  --f-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --f-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 14px;
+  --nav-h: 64px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F1513; --surface: #18201D; --surface-2: #212B27; --ink: #E6EEEA; --ink-2: #9AA9A3; --line: #2B3632;
+  --accent: #3FBF9C; --accent-ink: #0B1210;
+  --c-kuresel: #6E9CF0; --c-bist: #EA7C62; --c-kira: #3FBF9C; --c-altin: #E0B547;
+  --good: #4CC79F; --bad: #EF7B6A; --good-bg: #173229; --bad-bg: #3A1F1B;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F1513; --surface: #18201D; --surface-2: #212B27; --ink: #E6EEEA; --ink-2: #9AA9A3; --line: #2B3632;
+  --accent: #3FBF9C; --accent-ink: #0B1210;
+  --c-kuresel: #6E9CF0; --c-bist: #EA7C62; --c-kira: #3FBF9C; --c-altin: #E0B547;
+  --good: #4CC79F; --bad: #EF7B6A; --good-bg: #173229; --bad-bg: #3A1F1B;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25); color-scheme: dark; }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+.app { max-width: 34rem; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px)); }
+
+/* Sticky top */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid transparent; }
+.top.scrolled { border-bottom-color: var(--line); }
+.brand { font-family: var(--f-display); font-size: 19px; letter-spacing: -0.01em; }
+.top-total { text-align: right; font-size: 13px; color: var(--ink-2); }
+.top-total b { display: block; color: var(--ink); font-family: var(--f-num); font-weight: 500; font-size: 15px; }
+
+.banner { background: var(--surface-2); color: var(--ink-2); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-block: 4px 12px; }
+
+.screen { display: grid; gap: 14px; }
+.card { background: var(--surface); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+.card h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); margin: 0 0 12px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; }
+
+/* Hero */
+.hero { padding: 22px 20px 20px; background: var(--ink); color: var(--bg); border-radius: 18px; position: relative; overflow: hidden; }
+.hero .lbl { font-size: 13px; opacity: .72; }
+.hero .big { font-family: var(--f-display); font-size: clamp(34px, 10vw, 46px); line-height: 1.05; margin: 6px 0 12px; letter-spacing: -0.02em; }
+.hero .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
+.hero .refresh { border: 0; border-radius: 999px; width: 40px; height: 40px; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 14%, transparent); color: var(--bg); cursor: pointer; }
+.hero .refresh svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero .refresh:disabled { opacity: .7; cursor: default; }
+.hero .refresh.spin svg { animation: spin 1s linear infinite; }
+.hero .esd { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--f-num); font-size: 14px; opacity: .85; margin: -4px 0 14px; position: relative; z-index: 1; }
+.hero .info { font-size: 12px; opacity: .68; margin-top: 12px; line-height: 1.5; position: relative; z-index: 1; }
+.hero .big, .hero .chips { position: relative; z-index: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; font-family: var(--f-num); }
+.chip.good { background: var(--good-bg); color: var(--good); }
+.chip.bad { background: var(--bad-bg); color: var(--bad); }
+.chip.plain { background: color-mix(in srgb, var(--bg) 16%, transparent); color: var(--bg); font-family: var(--f-body); font-weight: 500; }
+.hero .coin { position: absolute; right: -38px; top: -38px; width: 150px; height: 150px; border-radius: 50%; border: 22px solid color-mix(in srgb, var(--accent) 55%, transparent); opacity: .35; pointer-events: none; }
+
+/* Allocation */
+.alloc { display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: center; }
+@media (max-width: 360px) { .alloc { grid-template-columns: 1fr; justify-items: center; } }
+.donut { width: 132px; height: 132px; display: block; }
+.legend { display: grid; gap: 10px; min-width: 0; width: 100%; }
+.lg { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; }
+.track { grid-column: 2 / 4; height: 6px; background: var(--surface-2); border-radius: 99px; position: relative; margin-top: -4px; }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
+.track .tg { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); border-radius: 2px; }
+
+/* Lists */
+.list { display: grid; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; width: 100%; }
+.item:first-child { border-top: 0; }
+.item .k { font-weight: 700; letter-spacing: .02em; }
+.item .sub { font-size: 12.5px; color: var(--ink-2); }
+.item .v { text-align: right; font-family: var(--f-num); font-size: 14px; }
+.item .p { text-align: right; font-family: var(--f-num); font-size: 12.5px; }
+.pos { color: var(--good); } .neg { color: var(--bad); }
+.grp-h { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; margin-top: 4px; }
+.grp-h .sw { width: 8px; height: 8px; }
+.grp-h span:last-child { margin-left: auto; font-family: var(--f-num); font-weight: 500; color: var(--ink-2); font-size: 13px; }
+
+/* Buttons & forms */
+.btn { border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; background: var(--accent); color: var(--accent-ink); width: 100%; }
+.btn.ghost { background: var(--surface-2); color: var(--ink); }
+.btn.danger { background: var(--bad-bg); color: var(--bad); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.field textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-family: var(--f-body); font-size: 16px; resize: vertical; min-height: 96px; }
+.field input, .field select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-family: var(--f-num); font-size: 16px; }
+.field select, .field input[type=text] { font-family: var(--f-body); }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fgrid .full { grid-column: 1 / -1; }
+
+/* Plan */
+.amount { display: flex; align-items: baseline; gap: 8px; }
+.amount input { font-family: var(--f-display); font-size: 40px; width: 100%; border: 0; background: transparent; padding: 0; border-bottom: 2px solid var(--line); border-radius: 0; }
+.amount input:focus { outline: none; border-bottom-color: var(--accent); }
+.amount span { font-family: var(--f-display); font-size: 28px; color: var(--ink-2); }
+.split { display: grid; gap: 14px; }
+.sp { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.sp .n { font-weight: 700; }
+.sp .t { font-family: var(--f-num); font-weight: 500; font-size: 17px; text-align: right; }
+.sp .h { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-2); }
+.sp .bar { grid-column: 1 / -1; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.sp .bar i { display: block; height: 100%; border-radius: 99px; }
+.sp.zero .t { color: var(--ink-2); }
+.note { font-size: 13px; color: var(--ink-2); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+
+/* Charts */
+.chart { width: 100%; display: block; overflow: visible; }
+.chart text { font-family: var(--f-num); font-size: 10.5px; fill: var(--ink-2); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.stat .l { font-size: 12px; color: var(--ink-2); }
+.stat .x { font-family: var(--f-num); font-weight: 500; font-size: 15px; overflow-wrap: anywhere; }
+
+.empty { text-align: center; padding: 18px 8px; color: var(--ink-2); font-size: 14px; }
+.empty b { display: block; color: var(--ink); font-family: var(--f-display); font-weight: 400; font-size: 18px; margin-bottom: 4px; }
+
+/* Bottom nav */
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.nav-in { max-width: 34rem; margin-inline: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: var(--nav-h); }
+.nav button { font-size: 11px; }
+.nav button { border: 0; background: none; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.nav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav button[aria-current="page"] { color: var(--accent); }
+
+/* Sheet */
+.scrim { position: fixed; inset: 0; z-index: 20; background: rgba(10,16,14,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--surface); width: 100%; max-width: 34rem; border-radius: 20px 20px 0 0; padding: 18px max(18px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; max-height: 92%; overflow: auto; }
+.sheet h3 { font-family: var(--f-display); font-weight: 400; font-size: 22px; margin: 0; }
+.grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: -6px auto 2px; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px)); z-index: 30; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen > * { animation: rise .35s cubic-bezier(.2,.7,.2,1) both; }
+  .screen > *:nth-child(2) { animation-delay: .04s; } .screen > *:nth-child(3) { animation-delay: .08s; } .screen > *:nth-child(4) { animation-delay: .12s; }
+  @keyframes rise { from { transform: translateY(6px); opacity: .6; } to { transform: none; opacity: 1; } }
+  .sheet { animation: up .25s cubic-bezier(.2,.7,.2,1); }
+  @keyframes up { from { transform: translateY(24px); } to { transform: none; } }
+}
+
+/* v5: grouped holdings */
+.gcard { background: color-mix(in srgb, var(--gc) 7%, var(--surface)); border-top: 4px solid var(--gc); padding-top: 14px; }
+.gcard .gtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gcard .gname { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; min-width: 0; flex-wrap: wrap; }
+.gcard .gcount { font-weight: 500; font-size: 12.5px; color: var(--ink-2); }
+.gcard .gval { font-family: var(--f-display); font-size: 21px; white-space: nowrap; }
+.gcard .gmeta { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--ink-2); margin: 4px 0 6px; font-family: var(--f-num); }
+.gcard .item { border-top-color: color-mix(in srgb, var(--gc) 18%, var(--line)); }
+
+/* v4: ideas and news */
+.idea-sec { display: grid; gap: 4px; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line); }
+.idea-sec:first-of-type { border-top: 0; margin-top: 4px; padding-top: 0; }
+.idea-h { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
+.idea-h .amt { margin-left: auto; font-family: var(--f-num); font-weight: 500; font-size: 13px; color: var(--ink-2); }
+.idea { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 9px 0; border-top: 1px dashed var(--line); }
+.idea:first-of-type { border-top: 0; }
+.idea .k { font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.idea .r { text-align: right; font-family: var(--f-num); font-size: 13.5px; }
+.idea .sub { font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+.idea .r2 { text-align: right; font-size: 12.5px; }
+.held { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--accent); letter-spacing: .02em; }
+.dg { font-family: var(--f-num); font-weight: 500; white-space: nowrap; }
+.dg.up { color: var(--good); } .dg.down { color: var(--bad); } .dg.flat { color: var(--ink-2); }
+.tips { margin: 6px 0 4px; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--ink); }
+.tipnow { font-size: 13.5px; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin-top: 4px; }
+.news { display: grid; gap: 10px; }
+.nitem { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; display: grid; gap: 8px; }
+.nitem .when { font-size: 12px; color: var(--ink-2); font-weight: 600; letter-spacing: .02em; }
+.nitem a.t { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15.5px; line-height: 1.35; }
+.nitem a.t:hover { text-decoration: underline; }
+.stk { display: flex; flex-wrap: wrap; gap: 6px; }
+.stk span { display: inline-flex; gap: 6px; align-items: center; padding: 4px 9px; border-radius: 8px; background: var(--surface-2); font-size: 12.5px; font-weight: 700; }
+.stk span.mine { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.filt { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* v3: sign-in gate and Claude review */
+.gate { min-height: calc(100vh - 140px); display: grid; align-content: center; gap: 18px; padding-block: 12px 32px; }
+.gate .mark { width: 64px; height: 64px; border-radius: 18px; background: #15241F; display: grid; place-items: center; }
+.gate .mark svg { width: 44px; height: 44px; }
+.gate h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 8vw, 38px); line-height: 1.1; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+.gate .lead { color: var(--ink-2); font-size: 15.5px; margin: 0; max-width: 32rem; }
+.door { display: grid; gap: 10px; padding: 18px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); }
+.door b { font-size: 16px; }
+.door ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13.5px; display: grid; gap: 3px; }
+.door.primary { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fine { font-size: 12.5px; color: var(--ink-2); text-align: center; margin: 0; }
+.ai-out { display: grid; gap: 10px; font-size: 15px; line-height: 1.6; }
+.ai-out h3 { font-family: var(--f-display); font-weight: 400; font-size: 19px; margin: 8px 0 0; }
+.ai-out p { margin: 0; }
+.ai-out ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.ai-out b { font-weight: 700; }
+.ai-meta { font-size: 12.5px; color: var(--ink-2); }
+.think { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 14px; }
+.think i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .think i { animation: pulse 1.1s ease-in-out infinite; } @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } } }
+.ask { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.ask input { padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 16px; min-width: 0; }
+.lock { display: grid; gap: 12px; text-align: center; padding: 6px 2px; }
+.lock b { font-family: var(--f-display); font-weight: 400; font-size: 20px; }
+.lock p { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+/* v2 additions */
+.kurrow { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: center; }
+.kurrow .src { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-2); }
+.kurctl { display: flex; gap: 8px; align-items: center; }
+.kurctl input { width: 7.5rem; padding: 10px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-family: var(--f-num); font-size: 16px; }
+.btn.sm { width: auto; padding: 10px 14px; font-size: 14px; border-radius: 10px; }
+.btn.icon { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.status { font-size: 12.5px; color: var(--ink-2); min-height: 1.2em; text-align: center; }
+.status.ok { color: var(--good); }
+.chk { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
+.chk input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+.imp-item { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.imp-item:first-child { border-top: 0; }
+.imp-item input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+.imp-item .k { font-weight: 700; }
+.imp-item .sub { grid-column: 2 / 4; font-size: 12.5px; color: var(--ink-2); font-family: var(--f-num); }
+.tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.tag.new { background: var(--good-bg); color: var(--good); }
+.tag.miss { background: var(--bad-bg); color: var(--bad); }
+.dropzone { border: 1.5px dashed var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; text-align: center; background: var(--bg); }
+.dropzone.over { border-color: var(--accent); }
+.prog { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; display: flex; }
+.prog i { display: block; height: 100%; }
+.mode { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.mode svg { width: 20px; height: 20px; flex: none; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+.onb { display: grid; gap: 12px; text-align: center; padding: 8px 4px 4px; }
+.onb b { font-family: var(--f-display); font-weight: 400; font-size: 20px; }
+.onb p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.warn { color: var(--bad); font-size: 12.5px; }
+.status.warn { color: var(--bad); }
+.durum.pro { background: color-mix(in srgb, var(--c-altin) 22%, var(--surface)); color: var(--ink); }
+.kilit { display: grid; gap: 6px; }
+.yanit { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; font-size: 14px; }
+.nitem .oz { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.news-page { display: grid; gap: 12px; }
+.news-page h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(24px, 6.5vw, 30px); line-height: 1.2; margin: 0; text-wrap: balance; }
+.news-page .lead { font-weight: 700; font-size: 16px; margin: 0; line-height: 1.5; }
+.news-page p { margin: 0; line-height: 1.65; }
+.news-page h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); margin: 6px 0 8px; }
+.news-page .when { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.kaynak { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.kaynak a, .nitem a.t { color: var(--ink); }
+.pf-satir { grid-template-columns: 1fr auto; align-items: center; }
+.top-r { display: flex; align-items: center; gap: 12px; }
+.hesap-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-2); display: grid; place-items: center; padding: 0; font-family: var(--f-display); font-size: 16px; flex: none; }
+.hesap-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.hesap-btn.giris { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.hesap-ust { display: flex; gap: 14px; align-items: flex-start; }
+.avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-family: var(--f-display); font-size: 24px; flex: none; }
+.avatar.bos { background: var(--surface-2); color: var(--ink-2); }
+.avatar svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.hesap-ad { font-family: var(--f-display); font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+.durum { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); }
+.durum.acik { background: var(--good-bg); color: var(--good); }
+.salt { padding: 11px 12px; border-radius: 10px; background: var(--surface-2); font-size: 15px; overflow-wrap: anywhere; }
+.davet { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1.5px solid var(--accent); box-shadow: none; }
+.davet .btn { flex: none; }
+.ayrac { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 12.5px; }
+.ayrac::before, .ayrac::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+/* v6: launch consent, legal texts */
+.onay { display: grid; gap: 16px; padding-block: 20px 32px; }
+.onay h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(28px, 7.5vw, 34px); line-height: 1.12; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+.onay .lead { color: var(--ink-2); font-size: 15px; margin: 0; }
+.beyan { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px 18px; display: grid; gap: 6px; border-left: 4px solid var(--c-altin); }
+.beyan .eb { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+.beyan p { margin: 0; font-size: 15px; line-height: 1.55; }
+.onaylar { display: grid; gap: 4px; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 6px 18px; }
+.onaylar .chk { padding: 12px 0; border-top: 1px solid var(--line); line-height: 1.5; }
+.onaylar .chk:first-child { border-top: 0; }
+.onaylar .chk .opt { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); margin-left: 4px; }
+.lnk { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; font-size: inherit; display: inline; }
+.doclist { display: grid; }
+.doclist button { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-weight: 600; width: 100%; }
+.doclist button:first-child { border-top: 0; }
+.doclist button span:last-child { color: var(--ink-2); font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+.yasal { display: grid; gap: 14px; font-size: 14.5px; line-height: 1.6; }
+.yasal h4 { margin: 4px 0 0; font-size: 15px; }
+.yasal p { margin: 0; }
+.yasal ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.yasal .meta { font-size: 12.5px; color: var(--ink-2); }
+</style>
+
+<div class="app">
+  <header class="top" id="top">
+    <div class="brand">Portfolio Notebook</div>
+    <div class="top-r"><div class="top-total">Total<b id="topTotal">—</b></div><button class="hesap-btn" id="hesapBtn" type="button" aria-label="Account"></button></div>
+  </header>
+  <div class="banner" id="banner" hidden></div>
+  <main id="main"></main>
+</div>
+
+<nav class="nav" aria-label="Sections">
+  <div class="nav-in" id="nav">
+    <button data-tab="ozet" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>Summary</button>
+    <button data-tab="varlik"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Assets</button>
+    <button data-tab="ay"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>This month</button>
+    <button data-tab="gecmis"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 21h16"/></svg>History</button>
+    <button data-tab="haber"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>News</button>
+    <button data-tab="hesap"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.8 4.3-5.8 7.5-5.8s6.1 2 7.5 5.8"/></svg>Account</button>
+  </div>
+</nav>
+<input type="file" id="imgPick" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<input type="file" id="jsonPick" accept="application/json,.json" hidden>
+
+<script>
+(() => {
+  const GR = [
+    { k: 'kuresel', n: 'Global ETF', c: '--c-kuresel', hint: 'Foreign stocks and ETFs' },
+    { k: 'bist', n: 'BIST stock', c: '--c-bist', hint: 'Borsa Istanbul stocks' },
+    { k: 'kira', n: 'Lease fund', c: '--c-kira', hint: 'Lease-certificate funds' },
+    { k: 'altin', n: 'Gold', c: '--c-altin', hint: 'Physical gold, gold fund or certificate' }
+  ];
+  const GN = Object.fromEntries(GR.map(g => [g.k, g]));
+  const ALTIN = [
+    { k: 'gram', n: 'Gold (gram)', u: 'gram', kod: 'ALTIN-GRAM' },
+    { k: 'ceyrek', n: 'Quarter gold coin', u: 'pcs', kod: 'ALTIN-CEYREK' },
+    { k: 'yarim', n: 'Half gold coin', u: 'pcs', kod: 'ALTIN-YARIM' },
+    { k: 'tam', n: 'Full gold coin', u: 'pcs', kod: 'ALTIN-TAM' },
+    { k: 'cumhuriyet', n: 'Republic gold coin', u: 'pcs', kod: 'ALTIN-CUMHURIYET' }
+  ];
+  const AN = Object.fromEntries(ALTIN.map(a => [a.k, a]));
+  const altinFiyat = (k) => S.ortakAltin && Number(S.ortakAltin[k]) > 0 ? Number(S.ortakAltin[k]) : null;
+  const col = (k) => `var(${(GN[k] || GN.bist).c})`;
+  const ICON = {
+    refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',
+    cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    up: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+    kisi: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.8 4.3-5.8 7.5-5.8s6.1 2 7.5 5.8"/>'
+  };
+  const icon = (n) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICON[n]; return s; };
+
+  const STANDALONE = typeof window.claude === 'undefined';
+  const CANLI = STANDALONE ? 'Live price file' : 'Claude connection';
+  // Screenshot reading only exists in the claude.ai build; the app itself has no AI features.
+  const gorselVar = () => !STANDALONE;
+  /* ---------- accounts (GitHub version): Google or e-mail sign-in, notebook kept in Firestore ----------
+     Turned on by firebase-config.json next to the page; without it the app stays device-only. */
+  const FB_SURUM = '10.14.1';
+  const FB = { hazir: false, user: null, db: null, auth: null, m: null };
+  async function fbInit() {
+    if (!STANDALONE || FB.m) return;
+    let ayar = null;
+    try { const r = await fetch('firebase-config.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) ayar = await r.json(); } catch (e) {}
+    if (!ayar || !ayar.apiKey || !ayar.projectId || /^YOUR_/.test(ayar.apiKey)) return; // the example placeholders mean "not configured"
+    try {
+      const u = (n) => 'https://www.gstatic.com/firebasejs/' + FB_SURUM + '/firebase-' + n + '.js';
+      const [app, auth, fs] = await Promise.all([import(u('app')), import(u('auth')), import(u('firestore'))]);
+      const a = app.initializeApp(ayar);
+      FB.auth = auth.getAuth(a); FB.auth.languageCode = 'en';
+      let store; try { store = fs.initializeFirestore(a, { localCache: fs.persistentLocalCache() }); } catch (e) { store = fs.getFirestore(a); }
+      FB.m = { auth, fs }; FB.store = store; FB.hazir = true;
+      try { const rr = await auth.getRedirectResult(FB.auth); if (rr && rr.user) FB.user = rr.user; } catch (e) {}
+      if (!FB.user) FB.user = await new Promise((res) => { const un = auth.onAuthStateChanged(FB.auth, (us) => { un(); res(us); }); });
+      if (FB.user) FB.db = fsAdapter(fs, store);
+    } catch (e) { FB.hazir = false; FB.user = null; }
+  }
+  // Same small surface the rest of the app already uses for cloud storage.
+  function fsAdapter(fs, store) {
+    const snapDoc = (s) => ({ exists: s.exists(), data: () => s.data() });
+    const d = (ref) => ({
+      get: async () => snapDoc(await fs.getDoc(ref)),
+      set: (data) => fs.setDoc(ref, data),
+      delete: () => fs.deleteDoc(ref),
+      onSnapshot: (ok, err) => fs.onSnapshot(ref, (s) => ok(snapDoc(s)), err),
+      collection: (name) => c(fs.collection(ref, name), [])
+    });
+    const c = (ref, cons) => ({
+      doc: (id) => d(fs.doc(ref, id)),
+      limit: (n) => c(ref, [...cons, fs.limit(n)]),
+      orderBy: (f, y) => c(ref, [...cons, fs.orderBy(f, y)]),
+      onSnapshot: (ok, err) => fs.onSnapshot(fs.query(ref, ...cons), (q) => ok({ docs: q.docs.map(x => ({ id: x.id, data: () => x.data() })) }), err)
+    });
+    return { doc: (path) => d(fs.doc(store, path)) };
+  }
+  const AUTH_HATA = {
+    'auth/invalid-email': 'The email address is not valid.', 'auth/missing-email': 'Enter your email address.', 'auth/missing-password': 'Enter your password.',
+    'auth/weak-password': 'The password must be at least 6 characters.', 'auth/email-already-in-use': 'An account with this email already exists; tap Sign in.',
+    'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.', 'auth/user-not-found': 'No account with this email; tap Sign up.',
+    'auth/too-many-requests': 'Too many attempts; try again in a few minutes.', 'auth/network-request-failed': 'You seem to be offline.',
+    'auth/popup-closed-by-user': 'Google sign-in was interrupted; try again.', 'auth/cancelled-popup-request': 'Google sign-in was interrupted; try again.',
+    'auth/unauthorized-domain': 'This address is not allowed in Firebase (Authentication → Settings → Authorized domains).', 'auth/operation-not-allowed': 'This sign-in method is not enabled in Firebase.',
+    'auth/requires-recent-login': 'For security, sign out and sign in again, then retry.',
+    'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'The apiKey in the Firebase config is invalid (firebase-config.json).', 'auth/invalid-api-key': 'The apiKey in the Firebase config is invalid (firebase-config.json).',
+    'auth/configuration-not-found': 'Sign-in methods are not enabled in Firebase (Authentication → Sign-in method).'
+  };
+  const authMesaj = (e) => AUTH_HATA[e && e.code] || 'Something went wrong; try again.';
+  function girisTamam() {
+    const k = onayKaydi() || {};
+    try { localStorage.setItem('pd-onay', JSON.stringify({ ...k, bulutRiza: true, bulutRizaZaman: new Date().toISOString() })); } catch (e) {}
+    setGiris('hesap'); toast('Signed in'); setTimeout(() => location.reload(), 500);
+  }
+  function girisSheet() {
+    if (!FB.hazir) { toast('Sign-in is not available right now.'); return; }
+    const A = FB.m.auth;
+    const st = el('div', { class: 'status', role: 'status' });
+    const yaz = (t, cls) => { st.className = 'status' + (cls ? ' ' + cls : ''); st.textContent = t; };
+    const rz = el('input', { type: 'checkbox', id: 'bulut-riza' });
+    const rizaVar = () => { if (rz.checked) return true; yaz('To continue, consent to your data being stored in your account.', 'warn'); rz.focus(); return false; };
+    const busy = (b) => sh.sheet.querySelectorAll('button.btn').forEach(x => { x.disabled = b; });
+    const google = el('button', { class: 'btn', type: 'button', text: 'Continue with Google' });
+    google.addEventListener('click', async () => {
+      if (!rizaVar()) return;
+      const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      busy(true); yaz('Opening Google…');
+      try { await A.signInWithPopup(FB.auth, p); girisTamam(); }
+      catch (e) {
+        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+          const k = onayKaydi() || {}; try { localStorage.setItem('pd-onay', JSON.stringify({ ...k, bulutRiza: true, bulutRizaZaman: new Date().toISOString() })); } catch (er) {}
+          setGiris('hesap'); try { await A.signInWithRedirect(FB.auth, p); return; } catch (er) { e = er; }
+        }
+        busy(false); yaz(authMesaj(e), 'warn');
+      }
+    });
+    const ep = el('input', { id: 'g-eposta', type: 'email', autocomplete: 'email', inputmode: 'email', autocapitalize: 'off', spellcheck: 'false' });
+    const sf = el('input', { id: 'g-sifre', type: 'password', autocomplete: 'current-password', minlength: '6' });
+    const adg = el('input', { id: 'g-ad', type: 'text', autocomplete: 'name', placeholder: 'Only when signing up' });
+    const degerler = () => ({ e: ep.value.trim(), s: sf.value, a: adg.value.trim() });
+    const epostaIle = async (kayit) => {
+      const { e, s, a } = degerler();
+      if (kayit && !a) { yaz('Enter your first and last name to sign up.', 'warn'); adg.focus(); return; }
+      if (!e) { yaz('Enter your email address.', 'warn'); ep.focus(); return; }
+      if (!s) { yaz('Enter your password.', 'warn'); sf.focus(); return; }
+      if (!rizaVar()) return;
+      busy(true); yaz(kayit ? 'Creating your account…' : 'Signing in…');
+      try {
+        if (kayit) { const r = await A.createUserWithEmailAndPassword(FB.auth, e, s); try { await A.updateProfile(r.user, { displayName: a }); } catch (er) {} try { await A.sendEmailVerification(r.user); } catch (er) {} }
+        else await A.signInWithEmailAndPassword(FB.auth, e, s);
+        girisTamam();
+      } catch (er) { busy(false); yaz(authMesaj(er), 'warn'); }
+    };
+    const unuttum = el('button', { class: 'lnk', type: 'button', text: 'Forgot password', onclick: async () => {
+      const { e } = degerler(); if (!e) { yaz('Enter your email address first, then tap Forgot password.', 'warn'); ep.focus(); return; }
+      try { await A.sendPasswordResetEmail(FB.auth, e); yaz('Password reset link sent to ' + e + '. Check your inbox (and spam folder).', 'ok'); }
+      catch (er) { yaz(authMesaj(er), 'warn'); }
+    } });
+    const sh = openSheet('Sign in or sign up', [
+      el('p', { class: 'small muted', style: 'margin:0', text: S.p.pozisyonlar.length ? 'If your account is empty, the holdings on this device are moved into it.' : 'Sign in if you have an account; otherwise sign up with the same details.' }),
+      el('label', { class: 'chk', for: 'bulut-riza' }, [rz, el('span', {}, ['I consent to my data (email address and portfolio details) being transferred to Google Firebase and stored in my account, as described in the ', lnk('riza', 'Explicit Consent Notice'), '.'])]),
+      google,
+      el('div', { class: 'ayrac', text: 'or with email' }),
+      el('div', { class: 'fgrid' }, [
+        el('div', { class: 'field full' }, [el('label', { for: 'g-ad', text: 'Full name (when signing up)' }), adg]),
+        el('div', { class: 'field full' }, [el('label', { for: 'g-eposta', text: 'Email' }), ep]),
+        el('div', { class: 'field full' }, [el('label', { for: 'g-sifre', text: 'Password (at least 6 characters)' }), sf])
+      ]),
+      el('div', { class: 'btns' }, [
+        el('button', { class: 'btn', type: 'button', text: 'Sign in', onclick: () => epostaIle(false) }),
+        el('button', { class: 'btn ghost', type: 'button', text: 'Sign up', onclick: () => epostaIle(true) })
+      ]),
+      el('div', { style: 'text-align:center' }, [unuttum]),
+      st,
+      el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => sh.close() })
+    ]);
+  }
+  /* Roles live in roller/{uid}; the app can read its own role but never write it (see firestore.rules).
+     'sahip' lets the owner read incoming feedback in the Account tab. */
+  const sahip = () => !STANDALONE || S.rol === 'sahip';
+  async function rolYukle() {
+    if (!STANDALONE || !FB.user || !FB.db) return;
+    S.rolHata = '';
+    try {
+      const r = await FB.db.doc('roller/' + FB.user.uid).get(); const d = r.exists ? (r.data() || {}) : null;
+      const ham = d ? (d.rol ?? d.Rol ?? d.role ?? d['rol '] ?? '') : '';
+      S.rol = String(ham).replace(/["'“”]/g, '').trim().toLowerCase();
+      S.rolTani = d ? 'Role record found. Fields: ' + Object.keys(d).map(k => k + ' = ' + JSON.stringify(d[k])).join(', ') : 'No document in the roller collection for this UID.';
+    }
+    catch (e) { S.rol = ''; S.rolHata = e && e.code === 'permission-denied' ? 'Could not read role: Firestore rules are not published.' : 'Could not read role (' + ((e && e.code) || 'connection') + ').'; }
+  }
+  async function cikisYap() {
+    try { if (FB.m && FB.auth) await FB.m.auth.signOut(FB.auth); } catch (e) {}
+    try { localStorage.removeItem('pd-onay'); } catch (e) {}
+    setGiris(null); toast('Signed out'); setTimeout(() => location.reload(), 500);
+  }
+  async function hesabiSil() {
+    if (!FB.user) return;
+    try {
+      for (const x of S.ekl) await portRef().collection('eklemeler').doc(x.id).delete();
+      for (const x of S.gec) await portRef().collection('gecmis').doc(x.id).delete();
+      await portRef().delete();
+    } catch (e) { toast('Could not delete data; check your connection and try again.'); return; }
+    try { await FB.m.auth.deleteUser(FB.user); }
+    catch (e) { toast(e && e.code === 'auth/requires-recent-login' ? 'Your data was deleted. To delete the account too, sign out, sign in again and retry.' : authMesaj(e)); return; }
+    try { localStorage.removeItem(LS); localStorage.removeItem('pd-onay'); localStorage.removeItem('pd-giris'); localStorage.removeItem('pd-tab'); } catch (e) {}
+    toast('Your account and all data were deleted'); setTimeout(() => location.reload(), 900);
+  }
+
+  const EMPTY = () => ({ kur: 49.28, kurKaynak: 'elle', kurTarih: '', aylik: 0, hedef: { kuresel: 0, bist: 0, kira: 0, altin: 0 }, pozisyonlar: [] });
+  const hedefVar = () => GR.reduce((a, g) => a + (Number(S.p.hedef && S.p.hedef[g.k]) || 0), 0) > 0;
+  const S = {
+    loaded: false, mode: 'yukleniyor', db: null, uid: null, sample: null, imgLim: null, dl: null, ortakKur: null, ortakAltin: null,
+    p: EMPTY(), ekl: [], gec: [], tab: 'ozet', calc: null, rol: ''
+  };
+  try { const t = localStorage.getItem('pd-tab'); if (t) S.tab = t; } catch (e) {}
+
+  /* ---------- format ---------- */
+  // Numbers follow the Turkish market (1.234,56) and decimal-comma input; dates are English. Change here to adapt.
+  const NUM_LOCALE = 'tr-TR', DATE_LOCALE = 'en-GB';
+  const tl0 = (v) => '₺' + Number(v || 0).toLocaleString(NUM_LOCALE, { maximumFractionDigits: 0 });
+  const n2 = (v, d = 2) => Number(v || 0).toLocaleString(NUM_LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const nAuto = (v) => Number(v).toLocaleString(NUM_LOCALE, { maximumFractionDigits: 6 });
+  const sgnTl = (v) => (v > 0.5 ? '+' : v < -0.5 ? '−' : '') + tl0(Math.abs(v));
+  const sgnPct = (v) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + '%' + n2(Math.abs(v), 1);
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const trDate = (s) => new Date(s + 'T12:00:00').toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
+  const trShort = (s) => new Date(s + 'T12:00:00').toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short' });
+  const trMonth = (ym) => new Date(ym + '-15T12:00:00').toLocaleDateString(DATE_LOCALE, { month: 'long', year: 'numeric' });
+  const parseNum = (s) => { if (s == null) return NaN; s = String(s).trim().replace(/\s/g, ''); if (/,/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); return parseFloat(s); };
+  const el = (tag, attrs = {}, kids = []) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === false || v == null) continue;
+      if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'style') e.setAttribute('style', v);
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'checked') e.checked = !!v; else e.setAttribute(k, v);
+    }
+    for (const c of [].concat(kids)) if (c != null) e.append(c);
+    return e;
+  };
+  const svgEl = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  /* ---------- math ---------- */
+  const fx = (p) => p.birim === 'USD' ? S.p.kur : 1;
+  const val = (p) => Number(p.adet) * Number(p.fiyat) * fx(p);
+  const cost = (p) => Number(p.adet) * Number(p.maliyet) * fx(p);
+  function totals(list = S.p.pozisyonlar) {
+    const g = Object.fromEntries(GR.map(x => [x.k, 0])), gc = Object.fromEntries(GR.map(x => [x.k, 0]));
+    let T = 0, C = 0;
+    for (const p of list) { const v = val(p), c = cost(p); T += v; C += c; const k = g[p.grup] != null ? p.grup : 'bist'; g[k] += v; gc[k] += c; }
+    return { T, C, kz: T - C, kzp: C ? (T - C) / C * 100 : 0, g, gc };
+  }
+  function split(amount) {
+    const { T, g } = totals();
+    const tot = T + amount, h = S.p.hedef, hs = GR.reduce((s, x) => s + Number(h[x.k] || 0), 0) || 1;
+    const def = Object.fromEntries(GR.map(x => [x.k, Math.max(0, tot * (h[x.k] / hs) - g[x.k])]));
+    const sd = GR.reduce((s, x) => s + def[x.k], 0);
+    let out;
+    if (sd >= amount && sd > 0) out = Object.fromEntries(GR.map(x => [x.k, amount * def[x.k] / sd]));
+    else { const rem = amount - sd; out = Object.fromEntries(GR.map(x => [x.k, def[x.k] + rem * h[x.k] / hs])); }
+    const r = Object.fromEntries(GR.map(x => [x.k, Math.round(out[x.k] / 10) * 10]));
+    const diff = amount - GR.reduce((s, x) => s + r[x.k], 0);
+    const big = GR.reduce((a, x) => r[x.k] > r[a] ? x.k : a, GR[0].k); r[big] += diff;
+    return r;
+  }
+  const nAsset = (n) => n + (n === 1 ? ' asset' : ' assets');
+  const nextFirst = (from = new Date()) => new Date(from.getFullYear(), from.getMonth() + 1, 1, 12);
+  const thisMonth = () => ymd(new Date()).slice(0, 7);
+  const eklOf = (ym) => S.ekl.find(x => x.id === ym);
+
+  /* ---------- storage: cloud (db) or this device (localStorage) ---------- */
+  const LS = 'pd-v2';
+  let lsOk = true;
+  function lsSave() { try { localStorage.setItem(LS, JSON.stringify({ p: S.p, ekl: S.ekl, gec: S.gec })); lsOk = true; } catch (e) { lsOk = false; } }
+  function lsLoad() { try { const r = localStorage.getItem(LS); return r ? JSON.parse(r) : null; } catch (e) { lsOk = false; return null; } }
+  const portRef = () => S.db.doc('data/users/' + S.uid + '/' + (S.aktif && S.aktif !== 'ana' ? 'portfoy-' + S.aktif : 'portfoy'));
+  const upsertLocal = (arr, id, data) => { const i = arr.findIndex(x => x.id === id); if (i >= 0) arr[i] = { id, ...data }; else arr.push({ id, ...data }); };
+
+  async function savePort() {
+    if (S.mode === 'bulut') { try { await portRef().set(clone(S.p)); return true; } catch (e) { toast('Could not save. Check your connection.'); return false; } }
+    lsSave(); return true;
+  }
+  async function saveSub(sub, id, data) {
+    const arr = sub === 'eklemeler' ? S.ekl : S.gec;
+    upsertLocal(arr, id, data);
+    if (sub === 'gecmis') arr.sort((a, b) => a.tarih < b.tarih ? -1 : 1); else arr.sort((a, b) => a.id < b.id ? 1 : -1);
+    if (S.mode === 'bulut') { try { await portRef().collection(sub).doc(id).set(data); return true; } catch (e) { toast(e && e.code === 'quota_exceeded' ? 'Storage limit reached.' : 'Could not save. Try again.'); return false; } }
+    lsSave(); return true;
+  }
+  async function delSub(sub, id) {
+    const arr = sub === 'eklemeler' ? S.ekl : S.gec; const i = arr.findIndex(x => x.id === id); if (i >= 0) arr.splice(i, 1);
+    if (S.mode === 'bulut') { try { await portRef().collection(sub).doc(id).delete(); } catch (e) { toast('Could not delete. Try again.'); } } else lsSave();
+    render();
+  }
+
+  /* Every change to positions goes through here: saves, logs the month's addition, snapshots today's value. */
+  async function commitPositions(newList, countAsAddition) {
+    const before = totals(S.p.pozisyonlar), after = totals(newList);
+    S.p.pozisyonlar = newList;
+    render();
+    const ok = await savePort();
+    if (!ok) return false;
+    if (countAsAddition) {
+      const dg = Object.fromEntries(GR.map(g => [g.k, Math.round((after.gc[g.k] - before.gc[g.k]) * 100) / 100]));
+      const delta = GR.reduce((s, g) => s + dg[g.k], 0);
+      if (Math.abs(delta) >= 0.01) {
+        const ym = thisMonth(), cur = eklOf(ym) || { ay: ym, tutar: 0, dagilim: {} };
+        const d = { ...(cur.dagilim || {}) }; for (const g of GR) d[g.k] = Math.round(((d[g.k] || 0) + dg[g.k]) * 100) / 100;
+        await saveSub('eklemeler', ym, { ay: ym, tutar: Math.round((Number(cur.tutar || 0) + delta) * 100) / 100, dagilim: d, son: ymd(new Date()) });
+      }
+    }
+    await snapshotToday();
+    render();
+    return true;
+  }
+  async function snapshotToday() {
+    if (!S.p.pozisyonlar.length) return;
+    const t = totals(), id = ymd(new Date());
+    const gram = altinFiyat('gram');
+    await saveSub('gecmis', id, { tarih: id, deger_tl: Math.round(t.T * 100) / 100, maliyet_tl: Math.round(t.C * 100) / 100, kur: Number(S.p.kur) || 0, gram: gram ? Math.round(gram * 100) / 100 : 0 });
+  }
+
+  /* ---------- official rate ---------- */
+  async function readOrtak(name) {
+    if (STANDALONE) {
+      try { const r = await fetch('prices.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { const j = await r.json(); return j && j[name] ? j[name] : null; } } catch (e) {}
+      return null;
+    }
+    if (!S.db) return null;
+    try { const s = await S.db.doc('ortak/' + name).get(); return s.exists ? s.data() : null; } catch (e) { return null; }
+  }
+  const readOrtakKur = () => readOrtak('kur');
+  /* Physical gold positions follow the shared gold prices; repricing is a price update, never counted as a monthly addition. */
+  async function applyAltin() {
+    if (!S.ortakAltin) return false;
+    let changed = false;
+    const arr = S.p.pozisyonlar.map(p => {
+      const f = p.altinTur && altinFiyat(p.altinTur);
+      if (f && Number(p.fiyat) !== f) { changed = true; return { ...p, fiyat: f }; }
+      return p;
+    });
+    if (changed) await commitPositions(arr, false);
+    return changed;
+  }
+  const trTime = (iso) => { try { return new Date(iso).toLocaleString(DATE_LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  async function applyKur(k, silent) {
+    if (!k || !(Number(k.usdtry) > 0)) return false;
+    const changed = S.p.kur !== Number(k.usdtry) || S.p.kurTarih !== k.tarih || S.p.kurKaynak !== 'TCMB';
+    S.p.kur = Number(k.usdtry); S.p.kurKaynak = 'TCMB'; S.p.kurTarih = k.tarih;
+    if (changed) { render(); await savePort(); if (S.p.pozisyonlar.some(p => p.birim === 'USD')) await snapshotToday(); }
+    if (!silent) toast('CBRT rate for ' + trShort(k.tarih) + ': ' + n2(k.usdtry, 4));
+    render(); return true;
+  }
+
+  /* ---------- market prices: one button updates FX, gold and every position ---------- */
+  S.piyasa = null;
+  const piyasaFiyat = (p) => {
+    if (p.altinTur) return altinFiyat(p.altinTur);
+    const pz = S.piyasa; if (!pz) return null;
+    const kod = String(p.kod || '').toUpperCase().trim();
+    const al = (m) => m && Number(m[kod]) > 0 ? Number(m[kod]) : null;
+    if (p.birim === 'USD') return al(pz.abd);
+    if (p.grup === 'kira' || p.grup === 'altin') return al(pz.fon) || al(pz.bist);
+    return al(pz.bist) || al(pz.fon);
+  };
+  let guncelleniyor = false;
+  async function guncelleTumu(sessiz) {
+    if (guncelleniyor) return false;
+    guncelleniyor = true; render();
+    const [kur, altin, piyasa] = await Promise.all([readOrtak('kur'), readOrtak('altin'), readOrtak('piyasa')]);
+    if (!kur || !altin || !piyasa) {
+      guncelleniyor = false; render();
+      if (!sessiz) hataSheet();
+      return false;
+    }
+    S.ortakKur = kur; S.ortakAltin = altin; S.piyasa = piyasa;
+    yanVeri();
+    if (S.p.kurKaynak !== 'elle' || !sessiz) { S.p.kur = Number(kur.usdtry); S.p.kurKaynak = 'TCMB'; S.p.kurTarih = kur.tarih; }
+    const eksik = [];
+    const arr = S.p.pozisyonlar.map(p => {
+      const f = piyasaFiyat(p);
+      if (!f) { eksik.push(p.altinTur && AN[p.altinTur] ? AN[p.altinTur].n : p.kod); return p; }
+      return Number(p.fiyat) === f ? p : { ...p, fiyat: f };
+    });
+    S.p.sonGuncelleme = { zaman: new Date().toISOString(), kur: S.p.kur, gram: altinFiyat('gram'), bulunan: arr.length - eksik.length, eksik };
+    await commitPositions(arr, false);
+    guncelleniyor = false; render();
+    if (!sessiz) toast(eksik.length ? nAsset(arr.length - eksik.length) + ' updated · no price found for: ' + eksik.join(', ') : 'All assets updated');
+    return true;
+  }
+  function hataSheet() {
+    const son = S.p.sonGuncelleme && S.p.sonGuncelleme.zaman;
+    const sh = openSheet('Could not update right now', [
+      el('p', { style: 'margin:0', text: 'Your connection may be down or the price source may be unreachable right now. Please try again later.' }),
+      el('div', { class: 'note', text: son ? 'Showing the latest values (' + trTime(son) + ').' : 'Showing the last saved values.' }),
+      el('button', { class: 'btn', type: 'button', text: 'Try again', onclick: () => { sh.close(); guncelleTumu(false); } }),
+      el('button', { class: 'btn ghost', type: 'button', text: 'OK', onclick: () => sh.close() })
+    ]);
+  }
+
+  /* ---------- boot ---------- */
+  async function boot() {
+    render();
+    const cl = window.claude;
+    const use = (n) => cl && cl.use ? cl.use(n).catch(() => null) : Promise.resolve(null);
+    let [db, user, sample, dl] = await Promise.all([use('db'), use('user'), use('sample'), use('downloads')]);
+    if (STANDALONE) { await fbInit(); if (FB.user && FB.db) db = FB.db; }
+    S.dl = dl; S.sample = sample;
+    if (sample && sample.limits) { try { const l = await sample.limits(); S.imgLim = l && l.images ? l.images : null; } catch (e) { S.imgLim = null; } }
+    try { const perms = await use('permissions'); if (perms) S.sampleDenied = (await perms.state('sample')) === 'denied'; } catch (e) {}
+    S.db = db;
+    const uid = STANDALONE ? (FB.user ? FB.user.uid : null) : (user ? await user.id() : null);
+    S.ortakKur = await readOrtakKur();
+    S.ortakAltin = await readOrtak('altin');
+
+    let cloud = false;
+    if (STANDALONE && FB.user && db) { S.uid = uid; await rolYukle(); await portfoylerYukle(); }
+    if (db && uid) {
+      S.uid = uid;
+      try {
+        const snap = await portRef().get();
+        if (snap.exists) cloud = true;
+        else {
+          const local = S.aktif === 'ana' ? lsLoad() : null;
+          const start = local && local.p ? local.p : EMPTY();
+          try { await portRef().set(clone(start)); cloud = true; if (local) { S.ekl = local.ekl || []; S.gec = local.gec || []; for (const e of S.ekl) await portRef().collection('eklemeler').doc(e.id).set(strip(e)); for (const g of S.gec) await portRef().collection('gecmis').doc(g.id).set(strip(g)); } }
+          catch (e) { cloud = false; }
+        }
+      } catch (e) { cloud = false; }
+    }
+
+    if (cloud) {
+      S.mode = 'bulut';
+      portRef().onSnapshot((snap) => {
+        if (snap.exists && !editing) { S.p = { ...EMPTY(), ...clone(snap.data()) }; }
+        S.loaded = true; render();
+      }, () => { showBanner('Could not load data right now. Try reloading the page.'); });
+      portRef().collection('eklemeler').limit(240).onSnapshot((q) => { S.ekl = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => /^\d{4}-\d{2}$/.test(x.id)).sort((a, b) => a.id < b.id ? 1 : -1); render(); }, () => {});
+      portRef().collection('islemler').orderBy('tarih', 'desc').limit(500).onSnapshot((q) => { S.isl = q.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, () => {});
+      portRef().collection('gecmis').orderBy('tarih', 'asc').limit(1000).onSnapshot((q) => { S.gec = q.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, () => {});
+      const first = await portRef().get().catch(() => null);
+      if (first && first.exists) S.p = { ...EMPTY(), ...clone(first.data()) };
+    } else {
+      S.mode = 'cihaz';
+      const local = lsLoad();
+      if (local) { S.p = { ...EMPTY(), ...local.p }; S.ekl = local.ekl || []; S.gec = local.gec || []; }
+      if (!lsOk) showBanner('This browser does not allow data storage; changes will be lost when the page closes. Remember to download a backup.');
+    }
+    if (!STANDALONE) await rolYukle();
+    S.loaded = true;
+    if (S.ortakKur && S.p.kurKaynak !== 'elle' && S.ortakKur.tarih !== S.p.kurTarih) await applyKur(S.ortakKur, true);
+    else if (S.ortakKur && !S.p.pozisyonlar.length && S.p.kurKaynak === 'elle' && !S.p.kurTarih) await applyKur(S.ortakKur, true);
+    await applyAltin();
+    render();
+    const sg = S.p.sonGuncelleme && Date.parse(S.p.sonGuncelleme.zaman);
+    if (S.p.pozisyonlar.length && (!sg || Date.now() - sg > 10 * 60 * 1000)) guncelleTumu(true);
+    else { S.piyasa = await readOrtak('piyasa'); yanVeri(); }
+  }
+  const strip = (o) => { const c = { ...o }; delete c.id; return c; };
+
+  /* ---------- ui helpers ---------- */
+  function showBanner(t) { const b = document.getElementById('banner'); b.textContent = t; b.hidden = false; }
+  let tt;
+  function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const e = el('div', { class: 'toast', role: 'status', text: t }); document.body.append(e); clearTimeout(tt); tt = setTimeout(() => e.remove(), 2800); }
+  function card(title, kids, extra = '') { return el('section', { class: 'card ' + extra }, [title ? el('h2', { text: title }) : null, ...[].concat(kids)]); }
+  function kzChip(v, p) { return el('span', { class: 'chip ' + (v >= 0 ? 'good' : 'bad'), text: sgnTl(v) + ' · ' + sgnPct(p) }); }
+  const iconBtn = (name, text, cls, onclick, attrs = {}) => el('button', { class: 'btn icon ' + (cls || ''), type: 'button', onclick, ...attrs }, [icon(name), el('span', { text })]);
+  function confirmInline(btn, fn, label = 'Sure? Tap again') {
+    if (btn.dataset.armed) { fn(); return; }
+    btn.dataset.armed = '1'; const old = btn.innerHTML; btn.textContent = label;
+    setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.innerHTML = old; } }, 3000);
+  }
+
+  function donut(parts) {
+    const s = svgEl('svg', { viewBox: '0 0 120 120', class: 'donut', role: 'img', 'aria-label': 'Group allocation' });
+    const R = 48, C = 2 * Math.PI * R; let off = 0;
+    s.append(svgEl('circle', { cx: 60, cy: 60, r: R, fill: 'none', stroke: 'var(--surface-2)', 'stroke-width': 18 }));
+    const tot = parts.reduce((a, p) => a + p.v, 0) || 1;
+    for (const p of parts) {
+      const len = p.v / tot * C; if (len <= 0) continue;
+      s.append(svgEl('circle', { cx: 60, cy: 60, r: R, fill: 'none', style: 'stroke:' + p.c, 'stroke-width': 18, 'stroke-dasharray': `${Math.max(0, len - 1.5)} ${C}`, 'stroke-dashoffset': -off, transform: 'rotate(-90 60 60)' }));
+      off += len;
+    }
+    return s;
+  }
+  function lineChart(series, labels, opts = {}) {
+    const W = 340, H = opts.h || 170, L = 46, Rr = 10, Tp = 10, B = 22, n = labels.length;
+    const s = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': opts.label || 'Chart' });
+    const all = series.flatMap(x => x.v);
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (hi === lo) { hi = hi * 1.05 + 1; lo = lo * 0.95; }
+    const pd = (hi - lo) * 0.1; hi += pd; lo -= pd;
+    const x = (i) => n < 2 ? (L + W - Rr) / 2 : L + (W - Rr - L) * i / (n - 1);
+    const y = (v) => Tp + (H - B - Tp) * (1 - (v - lo) / (hi - lo));
+    for (let t = 0; t <= 3; t++) {
+      const v = lo + (hi - lo) * t / 3;
+      s.append(svgEl('line', { x1: L, x2: W - Rr, y1: y(v), y2: y(v), stroke: 'var(--line)', 'stroke-width': 1 }));
+      const tx = svgEl('text', { x: L - 6, y: y(v) + 3.5, 'text-anchor': 'end' }); tx.textContent = opts.fmt ? opts.fmt(v) : Math.round(v); s.append(tx);
+    }
+    const step = Math.max(1, Math.ceil(n / 5));
+    labels.forEach((lb, i) => { if (i % step === 0 || i === n - 1) { if (i !== n - 1 && n - 1 - i < step / 2 && i !== 0) return; const tx = svgEl('text', { x: x(i), y: H - 6, 'text-anchor': n === 1 ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle' }); tx.textContent = lb; s.append(tx); } });
+    series.forEach((se, si) => {
+      const d = se.v.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+      if (si === 0 && n > 1) {
+        const gid = 'g' + Math.random().toString(36).slice(2, 7);
+        const defs = svgEl('defs'); const lg = svgEl('linearGradient', { id: gid, x1: 0, x2: 0, y1: 0, y2: 1 });
+        lg.append(svgEl('stop', { offset: 0, 'stop-color': se.c, 'stop-opacity': .22 })); lg.append(svgEl('stop', { offset: 1, 'stop-color': se.c, 'stop-opacity': 0 }));
+        defs.append(lg); s.append(defs);
+        s.append(svgEl('path', { d: d + ` L${x(n - 1)} ${H - B} L${x(0)} ${H - B} Z`, fill: `url(#${gid})` }));
+      }
+      s.append(svgEl('path', { d, fill: 'none', stroke: se.c, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': se.dash || 'none' }));
+      s.append(svgEl('circle', { cx: x(n - 1), cy: y(se.v[n - 1]), r: 3.5, fill: se.c }));
+    });
+    return s;
+  }
+
+  /* ---------- screens ---------- */
+  function onboarding() {
+    const kids = [el('b', { text: 'Start by adding your portfolio' }), el('p', { text: 'Upload a screenshot of your brokerage portfolio screen to read your assets automatically. You can also add them one by one.' })];
+    if (gorselVar()) kids.push(iconBtn('image', 'Upload screenshot', '', () => pickImages()));
+    kids.push(el('button', { class: 'btn ghost', type: 'button', text: 'Add asset manually', onclick: () => editSheet(null) }));
+    return card(null, el('div', { class: 'onb' }, kids));
+  }
+
+  // Device-only users see a short invitation to sign in, so the account option is never hidden behind an old choice.
+  function hesapDavet() {
+    if (!STANDALONE || !FB.hazir || FB.user || !S.loaded) return null;
+    return el('section', { class: 'card davet' }, [
+      el('div', {}, [el('b', { text: 'Your data is stored on this device' }), el('p', { class: 'small muted', style: 'margin:4px 0 0', text: 'If you sign in with an account, your data survives a device change; your current assets are moved to the account.' })]),
+      el('button', { class: 'btn sm', type: 'button', text: 'Sign in', onclick: () => girisSheet() })
+    ]);
+  }
+  function scrOzet() {
+    const t = totals(), has = S.p.pozisyonlar.length > 0;
+    const nf = nextFirst(); const days = Math.ceil((nf - new Date()) / 864e5);
+    const sg = S.p.sonGuncelleme;
+    const gram = (sg && sg.gram) || altinFiyat('gram'), kurN = (sg && sg.kur) || S.p.kur;
+    const refresh = el('button', { class: 'refresh' + (guncelleniyor ? ' spin' : ''), type: 'button', 'aria-label': 'Update prices', title: 'Update prices', disabled: guncelleniyor ? 'disabled' : false, onclick: () => guncelleTumu(false) }, [icon('refresh')]);
+    const usd = has && kurN ? t.T / kurN : null, gr = has && gram ? t.T / gram : null;
+    const hero = el('section', { class: 'hero' }, [
+      el('div', { class: 'coin' }),
+      el('div', { class: 'toprow' }, [el('div', { class: 'lbl', text: 'Portfolio value' }), has ? refresh : null]),
+      el('div', { class: 'big num', text: has ? tl0(t.T) : '—' }),
+      has && (usd || gr) ? el('div', { class: 'esd' }, [usd ? el('span', { text: '≈ $' + n2(usd, 0) }) : null, gr ? el('span', { text: '≈ ' + n2(gr, gr < 10 ? 2 : 1) + ' g gold' }) : null]) : null,
+      el('div', { class: 'chips' }, [has ? kzChip(t.kz, t.kzp) : null, !(Number(S.p.aylik) > 0) ? null : el('span', { class: 'chip plain', text: 'Next contribution: ' + nf.toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'long' }) + ' · ' + days + ' d' })]),
+      has ? el('div', { class: 'info' }, [guncelleniyor ? 'Updating prices…' : (sg ? 'Updated: ' + trTime(sg.zaman) : 'Not updated yet') + (kurN ? ' · $1 = ₺' + n2(kurN, 2) : '') + (gram ? ' · Gold gram ₺' + n2(gram, 0) : '') + (sg && sg.eksik && sg.eksik.length ? ' · No price found: ' + sg.eksik.join(', ') : '')]) : null
+    ]);
+    if (!has) return [hero, S.loaded ? onboarding() : card(null, el('div', { class: 'empty' }, [el('b', { text: 'Opening your notebook' }), 'Loading your records.'])), S.loaded ? connectCard() : null, hesapDavet()];
+
+    const parts = GR.map(g => ({ v: t.g[g.k], c: col(g.k) }));
+    const legend = el('div', { class: 'legend' }, GR.map(g => {
+      const cur = t.T ? t.g[g.k] / t.T * 100 : 0, tgt = S.p.hedef[g.k] || 0;
+      return el('div', { class: 'lg' }, [
+        el('span', { class: 'sw', style: `background:${col(g.k)}` }), el('span', { text: g.n }),
+        el('span', { class: 'num small', text: '%' + n2(cur, 0) + (hedefVar() ? ' / ' + tgt : '') }),
+        el('div', { class: 'track' }, [el('i', { style: `width:${Math.min(100, cur)}%;background:${col(g.k)}` }), hedefVar() ? el('span', { class: 'tg', style: `left:calc(${tgt}% - 1px)` }) : null])
+      ]);
+    }));
+    const alloc = card(hedefVar() ? 'Allocation · now / target' : 'Allocation', [el('div', { class: 'alloc' }, [donut(parts), legend]), el('p', { class: 'small muted', style: 'margin:12px 0 0', text: hedefVar() ? 'The dark line on each bar marks the target share.' : 'Enter your target shares on the This month tab to see a comparison here.' })]);
+
+    const rows = S.p.pozisyonlar.map(p => ({ p, kz: val(p) - cost(p) })).sort((a, b) => a.kz - b.kz);
+    const worst = rows.slice(0, 3).filter(r => r.kz < 0), best = rows.slice(-3).reverse().filter(r => r.kz > 0);
+    const mv = (r) => el('div', { class: 'item' }, [el('span', { class: 'k', text: r.p.altinTur && AN[r.p.altinTur] ? AN[r.p.altinTur].n : r.p.kod }), el('span', { class: 'v ' + (r.kz >= 0 ? 'pos' : 'neg'), text: sgnTl(r.kz) }), el('span', { class: 'sub', text: r.p.ad || (GN[r.p.grup] || GN.bist).n }), el('span', { class: 'p ' + (r.kz >= 0 ? 'pos' : 'neg'), text: sgnPct(cost(r.p) ? r.kz / cost(r.p) * 100 : 0) })]);
+    const movers = (best.length || worst.length) ? card('Biggest movers', el('div', { class: 'list' }, [...best.map(mv), ...worst.map(mv)])) : null;
+
+    let hist = null;
+    if (S.gec.length) {
+      const pts = S.gec.slice(-12);
+      hist = card('Value history', [lineChart([{ v: pts.map(g => g.deger_tl), c: 'var(--accent)' }, { v: pts.map(g => g.maliyet_tl), c: 'var(--ink-2)', dash: '4 4' }], pts.map(g => trShort(g.tarih)), { fmt: v => Math.round(v / 1000) + 'k', h: 140, label: 'Value history' }),
+        el('p', { class: 'small muted', style: 'margin:8px 0 0', text: 'Solid line is value, dashed line is the amount you invested.' })]);
+    }
+    return [hesapDavet(), hero, alloc, reelCard(), hist, movers];
+  }
+
+  function kurCard() {
+    const k = S.p;
+    const src = k.kurKaynak === 'TCMB' && k.kurTarih ? 'CBRT forex buying · ' + trDate(k.kurTarih) : (k.kurKaynak === 'elle' ? 'Entered manually' : '');
+    const inp = el('input', { id: 'kur', type: 'text', inputmode: 'decimal', value: n2(k.kur, 4), 'aria-label': 'USD/TRY rate', onchange: async (e) => {
+      const v = parseNum(e.target.value); if (!(v > 0)) { e.target.value = n2(S.p.kur, 4); toast('Enter a valid rate.'); return; }
+      S.p.kur = v; S.p.kurKaynak = 'elle'; S.p.kurTarih = ''; e.target.blur(); render(); await savePort(); await snapshotToday(); render(); toast('Rate saved');
+    } });
+    const upd = iconBtn('refresh', 'Update', 'ghost sm', async (e) => {
+      const b = e.currentTarget; b.disabled = true; b.classList.add('spin');
+      await guncelleTumu(false); if (b.isConnected) { b.disabled = false; b.classList.remove('spin'); }
+    }, { 'aria-label': 'Update rate from CBRT' });
+    return card(null, el('div', { class: 'kurrow' }, [
+      el('div', {}, [el('div', { style: 'font-weight:700', text: 'Dollar rate' }), el('div', { class: 'small muted', text: 'Converts US assets to TRY' })]),
+      el('div', { class: 'kurctl' }, [inp, upd]),
+      el('div', { class: 'src', text: src })
+    ]));
+  }
+
+  function altinCard() {
+    const a = S.ortakAltin;
+    const upd = iconBtn('refresh', 'Update', 'ghost sm', async (e) => {
+      const b = e.currentTarget; b.disabled = true; b.classList.add('spin');
+      await guncelleTumu(false); if (b.isConnected) { b.disabled = false; b.classList.remove('spin'); }
+    }, { 'aria-label': 'Update gold prices' });
+    const head = el('div', { class: 'kurrow' }, [
+      el('div', {}, [el('div', { style: 'font-weight:700', text: 'Gold prices' }), el('div', { class: 'small muted', text: 'Open-market buying price · physical gold is valued at this price' })]),
+      el('div', { class: 'kurctl' }, [upd])
+    ]);
+    if (!a) return card(null, [head, el('p', { class: 'small muted', style: 'margin:10px 0 0', text: S.loaded ? (STANDALONE ? 'Live gold price is unavailable right now; you can enter the price of your physical gold manually for now.' : 'You need to be connected to Claude for the live gold price; you can enter the price of your physical gold manually for now.') : 'Loading…' })]);
+    const rows = el('div', { class: 'list', style: 'margin-top:6px' }, ALTIN.map(x => el('div', { class: 'item', style: 'padding:9px 0' }, [
+      el('span', { text: x.n }), el('span', { class: 'v', text: altinFiyat(x.k) ? '₺' + n2(altinFiyat(x.k)) : '—' })
+    ])));
+    return card(null, [head, rows, el('div', { class: 'src small muted', style: 'margin-top:6px', text: (a.kaynak || 'Open market') + ' · ' + trTime(a.zaman) })]);
+  }
+
+  function varlikPasta(t) {
+    // One slice per asset, clustered by group; each group keeps its hue, lighter for smaller holdings.
+    const sirali = [];
+    for (const g of GR) {
+      const ps = S.p.pozisyonlar.filter(p => (GN[p.grup] ? p.grup : 'bist') === g.k).sort((a, b) => val(b) - val(a));
+      ps.forEach((p, i) => sirali.push({ p, g: g.k, v: val(p), c: `color-mix(in srgb, var(${GN[g.k].c}) ${Math.max(38, 100 - i * 14)}%, var(--surface))` }));
+    }
+    const ad = (p) => p.altinTur && AN[p.altinTur] ? AN[p.altinTur].n : p.kod;
+    const svg = donut(sirali.map(x => ({ v: x.v, c: x.c })));
+    const mid = svgEl('text', { x: 60, y: 57, 'text-anchor': 'middle', style: 'font-family:var(--f-display);font-size:17px;fill:var(--ink)' }); mid.textContent = String(sirali.length);
+    const mid2 = svgEl('text', { x: 60, y: 72, 'text-anchor': 'middle', style: 'font-family:var(--f-body);font-size:9.5px;fill:var(--ink-2)' }); mid2.textContent = 'assets';
+    svg.append(mid, mid2);
+    const enBuyuk = sirali.slice().sort((a, b) => b.v - a.v);
+    const ust = enBuyuk.slice(0, 7), kalan = enBuyuk.slice(7);
+    const satir = (c, ad_, v) => el('div', { class: 'lg' }, [el('span', { class: 'sw', style: `background:${c}` }), el('span', { text: ad_ }), el('span', { class: 'num small', text: '%' + n2(t.T ? v / t.T * 100 : 0, 1) })]);
+    const legend = el('div', { class: 'legend', style: 'gap:7px' }, [
+      ...ust.map(x => satir(x.c, ad(x.p), x.v)),
+      kalan.length ? satir('var(--line)', 'Other ' + nAsset(kalan.length), kalan.reduce((a, x) => a + x.v, 0)) : null
+    ]);
+    return card('Asset allocation', [el('div', { class: 'alloc' }, [svg, legend]), el('p', { class: 'small muted', style: 'margin:12px 0 0', text: 'Similar shades belong to the same group; darker slices are the larger holdings in that group.' })]);
+  }
+
+  function scrVarlik() {
+    if (!S.p.pozisyonlar.length) return [kurCard(), altinCard(), S.loaded ? onboarding() : null];
+    const t = totals();
+    const kartlar = GR.map(g => {
+      const ps = S.p.pozisyonlar.filter(p => (GN[p.grup] ? p.grup : 'bist') === g.k).sort((a, b) => val(b) - val(a));
+      if (!ps.length) return null;
+      const gk = t.g[g.k] - t.gc[g.k], gkp = t.gc[g.k] ? gk / t.gc[g.k] * 100 : 0;
+      return el('section', { class: 'card gcard', style: `--gc: var(${g.c})` }, [
+        el('div', { class: 'gtop' }, [
+          el('div', { class: 'gname' }, [el('span', { class: 'sw', style: `background:${col(g.k)}` }), el('span', { text: g.n }), el('span', { class: 'gcount', text: nAsset(ps.length) })]),
+          el('div', { class: 'gval num', text: tl0(t.g[g.k]) })
+        ]),
+        el('div', { class: 'gmeta' }, [el('span', { text: '%' + n2(t.T ? t.g[g.k] / t.T * 100 : 0, 1) + ' of portfolio' }), el('span', { class: gk >= 0 ? 'pos' : 'neg', text: sgnTl(gk) + ' · ' + sgnPct(gkp) })]),
+        el('div', { class: 'list' }, ps.map(p => {
+          const v = val(p), c = cost(p), k = v - c, kp = c ? k / c * 100 : 0, cur = p.birim === 'USD' ? '$' : '₺';
+          return el('button', { class: 'item', type: 'button', onclick: () => editSheet(p) }, [
+            el('span', { class: 'k', text: p.altinTur && AN[p.altinTur] ? AN[p.altinTur].n : p.kod }), el('span', { class: 'v', text: tl0(v) }),
+            el('span', { class: 'sub num', text: p.altinTur && AN[p.altinTur] ? nAuto(p.adet) + ' ' + AN[p.altinTur].u + ' × ₺' + n2(p.fiyat) + ' · live' : nAuto(p.adet) + ' × ' + cur + n2(p.fiyat) }),
+            el('span', { class: 'p ' + (k >= 0 ? 'pos' : 'neg'), text: sgnPct(kp) })
+          ]);
+        }))
+      ]);
+    });
+    return [varlikPasta(t), ...kartlar,
+      el('div', { class: 'btns' }, [gorselVar() ? iconBtn('image', 'From image', 'ghost', () => pickImages()) : null, el('button', { class: 'btn ghost', type: 'button', style: gorselVar() ? '' : 'grid-column:1/-1', text: '+ Add gold', onclick: () => editSheet(null, { grup: 'altin', altinTur: 'gram' }) }),
+        el('button', { class: 'btn', type: 'button', text: '+ Add asset', onclick: () => editSheet(null), style: 'grid-column:1/-1' }),
+        pro() && S.mode === 'bulut' ? el('button', { class: 'btn ghost', type: 'button', text: '+ Add transaction (buy / sell / dividend)', onclick: () => islemSheet(), style: 'grid-column:1/-1' }) : null]),
+      el('p', { class: 'small muted', style: 'margin:0;text-align:center', text: 'Tap an asset; every change is saved automatically.' }),
+      kurCard(), altinCard()];
+  }
+
+  function scrAy() {
+    const ym = thisMonth(), done = eklOf(ym), eklenen = Math.max(0, Number(done && done.tutar || 0)), aylik = Number(S.p.aylik || 0);
+    const kalan = Math.max(0, aylik - eklenen);
+    const pct = aylik ? Math.min(100, eklenen / aylik * 100) : 0;
+    const progBar = el('div', { class: 'prog', role: 'img', 'aria-label': '%' + Math.round(pct) + ' complete' }, GR.map(g => { const v = Math.max(0, Number(done && done.dagilim && done.dagilim[g.k] || 0)); return v > 0 && aylik ? el('i', { style: `width:${Math.min(100, v / aylik * 100)}%;background:${col(g.k)}` }) : null; }));
+    const progCard = card(trMonth(ym) + ' contribution', [
+      el('div', { class: 'row', style: 'margin-bottom:10px' }, [el('span', { class: 'num', style: 'font-size:22px;font-family:var(--f-display)', text: tl0(eklenen) }), el('span', { class: 'muted small', text: '/ ' + tl0(aylik) })]),
+      progBar,
+      el('p', { class: 'small muted', style: 'margin:10px 0 0', text: eklenen > 0 ? 'Purchases you make in your assets are recorded here automatically.' : 'No purchases yet this month. This fills in automatically when you add units to an asset.' })
+    ]);
+    if (S.calc == null) S.calc = kalan > 0 ? kalan : aylik;
+    const box = el('div', { class: 'split' });
+    const draw = () => {
+      box.textContent = '';
+      if (!hedefVar()) { box.append(el('div', { class: 'note', text: 'To split an amount, first enter your own shares in the Target shares section below (they must total %100).' })); return; }
+      const a = Math.max(0, Number(S.calc) || 0), r = split(a);
+      for (const g of GR) {
+        const v = r[g.k];
+        box.append(el('div', { class: 'sp' + (v <= 0 ? ' zero' : '') }, [el('span', { class: 'n', text: g.n }), el('span', { class: 't', text: tl0(v) }),
+          el('div', { class: 'bar' }, [el('i', { style: `width:${a ? Math.max(0, v) / a * 100 : 0}%;background:${col(g.k)}` })]),
+          el('span', { class: 'h', text: v > 0 || !(a > 0) ? g.hint : 'Not needed this time, above target' })]));
+      }
+    };
+    const amountIn = el('div', { class: 'amount' }, [el('span', { text: '₺' }), el('input', { id: 'tutar', type: 'number', inputmode: 'numeric', step: '50', min: '0', value: S.calc, 'aria-label': 'Amount to split', oninput: (e) => { S.calc = e.target.value; draw(); } })]);
+    setTimeout(draw, 0);
+    return [progCard,
+      card(kalan > 0 && eklenen > 0 ? 'How to split the remaining amount?' : 'How to split this month\'s amount?', [amountIn, el('div', { style: 'height:14px' }), box,
+        el('p', { class: 'small muted', style: 'margin:12px 0 0', text: 'Based on current values, it prioritises groups below their target.' })]),
+      card('Target shares', hedefForm())];
+  }
+
+  let hedefTimer;
+  function hedefForm() {
+    const f = el('div', { class: 'fgrid' }), msg = el('div', { class: 'small full', style: 'grid-column:1/-1' });
+    const showSum = () => { const s = GR.reduce((a, g) => a + (Number(document.getElementById('h-' + g.k)?.value) || 0), 0); msg.className = 'small ' + (s === 100 ? 'muted' : 'warn'); msg.textContent = s === 100 ? 'Total %100 · changes are saved automatically' : 'Total %' + s + ' · must be %100 to save'; return s; };
+    const save = () => { clearTimeout(hedefTimer); hedefTimer = setTimeout(async () => {
+      const s = showSum(); const ay = Math.max(0, Number(document.getElementById('aylik').value) || 0);
+      const nh = {}; for (const g of GR) nh[g.k] = Math.max(0, Number(document.getElementById('h-' + g.k).value) || 0);
+      let changed = false;
+      if (s === 100 && JSON.stringify(nh) !== JSON.stringify(S.p.hedef)) { S.p.hedef = nh; changed = true; }
+      if (ay !== S.p.aylik) { S.p.aylik = ay; changed = true; }
+      if (changed && await savePort()) { msg.className = 'small muted'; msg.textContent = 'Saved'; }
+    }, 700); };
+    for (const g of GR) f.append(el('div', { class: 'field' }, [el('label', { for: 'h-' + g.k, text: g.n + ' (%)' }), el('input', { id: 'h-' + g.k, type: 'number', inputmode: 'numeric', min: 0, max: 100, value: S.p.hedef[g.k], oninput: () => { showSum(); save(); } })]));
+    f.append(el('div', { class: 'field', style: 'grid-column:1/-1' }, [el('label', { for: 'aylik', text: 'Monthly contribution (₺)' }), el('input', { id: 'aylik', type: 'number', inputmode: 'numeric', min: 0, step: 50, value: S.p.aylik, oninput: save })]));
+    f.append(msg); setTimeout(showSum, 0);
+    return f;
+  }
+
+  /* ---------- Hesap tab: who is signed in, profile, feedback, backup, legal ---------- */
+  const ROL_AD = { sahip: 'Owner', pro: 'Pro' };
+  const basHarf = () => { const u = FB.user; const k = (u && (u.displayName || u.email)) || ''; return k ? k.trim()[0].toUpperCase() : ''; };
+  function hesapCard() {
+    if (!STANDALONE) return card('Account', [el('div', { class: 'hesap-ust' }, [el('span', { class: 'durum acik', text: 'Your claude.ai account' }), el('p', { class: 'small muted', style: 'margin:0', text: 'This version works with your claude.ai account.' })])]);
+    if (!FB.hazir) return card('Account', [el('span', { class: 'durum', text: 'No account' }), el('p', { class: 'small muted', style: 'margin:8px 0 0', text: 'Sign-in is not available right now; your data stays on this device. Check your connection and reopen the app.' })]);
+    if (!FB.user) return card('Account', [
+      el('div', { class: 'hesap-ust' }, [el('div', { class: 'avatar bos', 'aria-hidden': 'true' }, [icon('kisi')]), el('div', {}, [el('span', { class: 'durum', text: 'Not signed in' }), el('p', { class: 'small muted', style: 'margin:6px 0 0', text: 'Your data is only on this device. If you sign in it is stored in your account and survives a device change.' })])]),
+      el('button', { class: 'btn', type: 'button', text: 'Sign in or sign up', onclick: () => girisSheet() })
+    ]);
+    const u = FB.user, A = FB.m.auth;
+    const sifreli = (u.providerData || []).some(p => p.providerId === 'password');
+    const adIn = el('input', { id: 'h-ad', type: 'text', value: u.displayName || '', autocomplete: 'name', placeholder: 'First and last name' });
+    const kaydet = el('button', { class: 'btn sm', type: 'button', text: 'Save', onclick: async (e) => {
+      const v = adIn.value.trim(); if (!v) { toast('Enter your first and last name.'); adIn.focus(); return; }
+      e.currentTarget.disabled = true;
+      try { await A.updateProfile(u, { displayName: v }); adIn.blur(); toast('Name saved'); render(); } catch (er) { toast(authMesaj(er)); }
+      if (e.currentTarget) e.currentTarget.disabled = false;
+    } });
+    const dogrula = sifreli && !u.emailVerified ? el('div', { class: 'note', style: 'display:flex;gap:10px;align-items:center;justify-content:space-between' }, [
+      el('span', { text: 'Your email address is not verified yet.' }),
+      el('button', { class: 'btn sm ghost', type: 'button', text: 'Send link', onclick: async () => { try { await A.sendEmailVerification(u); toast('Verification link sent'); } catch (er) { toast(authMesaj(er)); } } })
+    ]) : null;
+    return card('Account', [
+      el('div', { class: 'hesap-ust' }, [
+        el('div', { class: 'avatar', 'aria-hidden': 'true', text: basHarf() }),
+        el('div', { style: 'min-width:0' }, [
+          el('div', { class: 'hesap-ad', text: u.displayName || 'Add your name' }),
+          el('div', { class: 'small muted', style: 'overflow-wrap:anywhere', text: u.email || '' }),
+          el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' }, [el('span', { class: 'durum acik', text: 'Signed in' }), el('span', { class: 'durum', text: ROL_AD[S.rol] || 'Free' }), el('span', { class: 'durum', text: sifreli ? 'Via email' : 'Via Google' })])
+        ])
+      ]),
+      el('div', { class: 'field', style: 'margin-top:14px' }, [el('label', { for: 'h-ad', text: 'Full name' }), el('div', { class: 'ask' }, [adIn, kaydet])]),
+      el('div', { class: 'field', style: 'margin-top:10px' }, [el('label', { text: 'Email' }), el('div', { class: 'salt', text: u.email || '—' })]),
+      el('div', { class: 'field', style: 'margin-top:10px' }, [el('label', { text: 'User ID (UID)' }), el('div', { class: 'ask' }, [el('div', { class: 'salt num', style: 'font-size:13px;user-select:all', text: u.uid }),
+        el('button', { class: 'btn sm ghost', type: 'button', text: 'Copy', onclick: async () => { try { await navigator.clipboard.writeText(u.uid); toast('Copied'); } catch (e) { toast('Could not copy; press and hold the text to copy it.'); } } })])]),
+      S.rolHata ? el('div', { class: 'warn', style: 'margin-top:8px', text: S.rolHata }) : null,
+      location.hash === '#tani' ? el('div', { class: 'note', style: 'margin-top:8px;overflow-wrap:anywhere', text: 'Diagnostic: ' + (S.rolHata || S.rolTani || 'role not read') + ' · role read: "' + S.rol + '"' }) : null,
+      dogrula,
+      el('button', { class: 'btn ghost', type: 'button', text: 'Sign out', style: 'margin-top:14px', onclick: () => cikisYap() })
+    ]);
+  }
+
+  function geriBildirimCard() {
+    if (!STANDALONE || !FB.hazir) return null;
+    const tur = el('select', { id: 'gb-tur' }, ['Suggestion', 'Bug', 'Question', 'Other'].map(t => el('option', { value: t, text: t })));
+    const ta = el('textarea', { id: 'gb-metin', rows: '4', maxlength: '2000', placeholder: 'What was useful, what is missing, what is broken? Write it, I read every message.' });
+    const st = el('div', { class: 'status', role: 'status' });
+    const gonder = el('button', { class: 'btn', type: 'button', text: 'Send' });
+    gonder.addEventListener('click', async () => {
+      const metin = ta.value.trim();
+      if (!metin) { st.className = 'status warn'; st.textContent = 'Write your message first.'; ta.focus(); return; }
+      gonder.disabled = true; st.className = 'status'; st.textContent = 'Sending…';
+      try {
+        const fs = FB.m.fs;
+        await fs.addDoc(fs.collection(FB.store, 'geribildirim'), { metin, tur: tur.value, zaman: new Date().toISOString(), uid: FB.user ? FB.user.uid : '', eposta: FB.user && FB.user.email ? FB.user.email : '' });
+        ta.value = ''; ta.blur(); st.className = 'status ok'; st.textContent = 'Thanks, your message was sent.';
+      } catch (e) { st.className = 'status warn'; st.textContent = 'Could not send; check your connection and try again.'; }
+      gonder.disabled = false;
+    });
+    return card('Send feedback', [
+      el('div', { class: 'fgrid' }, [
+        el('div', { class: 'field full' }, [el('label', { for: 'gb-tur', text: 'Topic' }), tur]),
+        el('div', { class: 'field full' }, [el('label', { for: 'gb-metin', text: 'Your message' }), ta])
+      ]),
+      el('div', { style: 'height:12px' }), gonder, st,
+      el('p', { class: 'small muted', style: 'margin:6px 0 0', text: FB.user ? 'Your message and email address are sent to the developer so they can reply to you.' : 'Because you are not signed in, your message is sent anonymously; add your contact details to it if you want a reply.' })
+    ]);
+  }
+
+  // Owner sees incoming feedback inside the app and answers it there (rules: read and reply only for 'sahip').
+  let gelenler = null;
+  function gelenlerCard() {
+    if (!STANDALONE || S.rol !== 'sahip' || !FB.m) return null;
+    const kutu = el('div', { class: 'list' });
+    const fs = FB.m.fs;
+    const doldur = () => {
+      kutu.textContent = '';
+      if (gelenler === null) { kutu.append(el('div', { class: 'small muted', text: 'Loading…' })); return; }
+      if (!gelenler.length) { kutu.append(el('div', { class: 'empty' }, [el('b', { text: 'No messages yet' }), 'Feedback sent by users appears here.'])); return; }
+      for (const g of gelenler) {
+        const ta = el('textarea', { id: 'yanit-' + g.id, rows: '3', maxlength: '2000', placeholder: g.uid ? 'Write your reply; the person sees it in the app under Account → My messages.' : 'Anonymous message; a reply cannot be sent from within the app.', disabled: g.uid ? false : 'disabled' });
+        ta.value = g.yanit || '';
+        const st = el('span', { class: 'small muted' });
+        const gonder = el('button', { class: 'btn sm', type: 'button', text: g.yanit ? 'Update reply' : 'Reply', disabled: g.uid ? false : 'disabled', onclick: async (e) => {
+          const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+          e.currentTarget.disabled = true;
+          try { const z = new Date().toISOString(); await fs.updateDoc(fs.doc(FB.store, 'geribildirim', g.id), { yanit: v, yanitZaman: z }); g.yanit = v; g.yanitZaman = z; ta.blur(); st.textContent = 'Reply sent'; toast('Reply sent'); }
+          catch (er) { st.textContent = 'Could not send; did you update the rules?'; }
+          e.currentTarget.disabled = false;
+        } });
+        kutu.append(el('div', { class: 'item', style: 'grid-template-columns:1fr;gap:6px' }, [
+          el('span', { class: 'sub', text: (g.tur || 'Message') + ' · ' + (g.zaman ? trTime(g.zaman) : '') + (g.eposta ? ' · ' + g.eposta : ' · anonymous') + (g.yanitZaman ? ' · replied' : '') }),
+          el('span', { style: 'white-space:pre-wrap;overflow-wrap:anywhere', text: g.metin || '' }),
+          el('div', { class: 'field' }, [ta]),
+          el('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' }, [gonder, g.eposta ? el('a', { class: 'small', href: 'mailto:' + g.eposta + '?subject=' + encodeURIComponent('Your Portfolio Notebook feedback'), text: 'Reply by email' }) : null, st])
+        ]));
+      }
+    };
+    if (gelenler === null) {
+      fs.getDocs(fs.query(fs.collection(FB.store, 'geribildirim'), fs.orderBy('zaman', 'desc'), fs.limit(30)))
+        .then(q => { gelenler = q.docs.map(d => ({ id: d.id, ...d.data() })); doldur(); })
+        .catch(() => { gelenler = []; doldur(); });
+    }
+    doldur();
+    return card('Incoming feedback · only you can see this', kutu);
+  }
+
+  /* ---------- Pro: several notebooks, trade log, real return, Excel and yearly card ----------
+     Pro is a role ('pro' or 'sahip') in roller/{uid}; grant it from the Firebase Console. */
+  const pro = () => STANDALONE && !!FB.user && (S.rol === 'pro' || S.rol === 'sahip');
+  const proKilit = (ad, aciklama) => card(null, el('div', { class: 'kilit' }, [el('span', { class: 'durum pro', text: 'Pro' }), el('b', { text: ad }), el('p', { class: 'small muted', style: 'margin:0', text: aciklama })]));
+
+  // Several notebooks: data/users/{uid}/portfoyler keeps the list; each notebook is its own document.
+  S.portfoyler = [{ id: 'ana', ad: 'Main portfolio' }]; S.aktif = 'ana';
+  const aktifAd = () => (S.portfoyler.find(x => x.id === S.aktif) || S.portfoyler[0] || { ad: 'Main portfolio' }).ad;
+  const listeRef = () => S.db.doc('data/users/' + S.uid + '/portfoyler');
+  async function portfoylerYukle() {
+    if (!STANDALONE || !FB.user || !S.db) return;
+    try {
+      const r = await listeRef().get(); const d = r.exists ? (r.data() || {}) : {};
+      if (Array.isArray(d.liste) && d.liste.length) S.portfoyler = d.liste;
+    } catch (e) {}
+    let a = 'ana'; try { a = localStorage.getItem('pd-aktif-' + FB.user.uid) || 'ana'; } catch (e) {}
+    S.aktif = pro() && S.portfoyler.some(x => x.id === a) ? a : 'ana';
+  }
+  const listeKaydet = () => listeRef().set({ liste: S.portfoyler });
+  function portfoyeGec(id) { try { localStorage.setItem('pd-aktif-' + FB.user.uid, id); } catch (e) {} toast('Opening portfolio…'); setTimeout(() => location.reload(), 300); }
+  function portfoyAdSheet(mevcut) {
+    const inp = el('input', { id: 'pf-ad', type: 'text', value: mevcut ? mevcut.ad : '', placeholder: 'e.g. Savings for the kids', maxlength: '40' });
+    const st = el('div', { class: 'status' });
+    const sh = openSheet(mevcut ? 'Rename portfolio' : 'New portfolio', [
+      el('div', { class: 'field' }, [el('label', { for: 'pf-ad', text: 'Name' }), inp]), st,
+      el('button', { class: 'btn', type: 'button', text: mevcut ? 'Save' : 'Create and open', onclick: async (e) => {
+        const ad = inp.value.trim(); if (!ad) { st.className = 'status warn'; st.textContent = 'Enter a name.'; return; }
+        e.currentTarget.disabled = true;
+        try {
+          if (mevcut) { mevcut.ad = ad; await listeKaydet(); sh.close(); render(); toast('Saved'); return; }
+          const id = Date.now().toString(36);
+          S.portfoyler = [...S.portfoyler, { id, ad }];
+          await S.db.doc('data/users/' + S.uid + '/portfoy-' + id).set({ ...EMPTY(), kur: S.p.kur, kurKaynak: S.p.kurKaynak, kurTarih: S.p.kurTarih });
+          await listeKaydet(); sh.close(); portfoyeGec(id);
+        } catch (er) { st.className = 'status warn'; st.textContent = 'Could not save; check your connection.'; e.currentTarget.disabled = false; }
+      } }),
+      el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => sh.close() })
+    ]);
+    setTimeout(() => inp.focus(), 60);
+  }
+  async function portfoySil(p) {
+    const fs = FB.m.fs, yol = 'data/users/' + S.uid + '/portfoy-' + p.id;
+    try {
+      for (const alt of ['eklemeler', 'gecmis', 'islemler']) { const q = await fs.getDocs(fs.collection(FB.store, yol + '/' + alt)); for (const d of q.docs) await fs.deleteDoc(fs.doc(FB.store, yol + '/' + alt + '/' + d.id)); }
+      await fs.deleteDoc(fs.doc(FB.store, yol));
+      S.portfoyler = S.portfoyler.filter(x => x.id !== p.id); await listeKaydet(); render(); toast(p.ad + ' deleted');
+    } catch (e) { toast('Could not delete; try again.'); }
+  }
+  function portfoylerCard() {
+    if (!pro() || S.mode !== 'bulut') return null;
+    const satirlar = S.portfoyler.map(p => el('div', { class: 'item pf-satir' }, [
+      el('div', { style: 'min-width:0' }, [el('div', { class: 'k', text: p.ad }), el('div', { class: 'sub', text: p.id === S.aktif ? 'Currently open' : (p.id === 'ana' ? 'Main notebook' : '') })]),
+      el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end' }, [
+        p.id === S.aktif ? el('span', { class: 'durum acik', text: 'Open' }) : el('button', { class: 'btn sm', type: 'button', text: 'Open', onclick: () => portfoyeGec(p.id) }),
+        el('button', { class: 'btn sm ghost', type: 'button', text: 'Rename', onclick: () => portfoyAdSheet(p) }),
+        p.id === 'ana' || p.id === S.aktif ? null : el('button', { class: 'btn sm danger', type: 'button', text: 'Delete', onclick: (e) => confirmInline(e.currentTarget, () => portfoySil(p), 'Sure?') })
+      ])
+    ]));
+    return card('My portfolios · Pro', [el('div', { class: 'list' }, satirlar),
+      el('button', { class: 'btn ghost', type: 'button', text: '+ New portfolio', style: 'margin-top:10px', onclick: () => portfoyAdSheet(null) })]);
+  }
+
+  // Trade log: every buy, sell and dividend, with realised profit for sells.
+  S.isl = [];
+  const TUR_AD = { al: 'Buy', sat: 'Sell', temettu: 'Dividend' };
+  async function islemKaydet(d) {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    S.isl = [...S.isl, { id, ...d }].sort((a, b) => a.tarih < b.tarih ? 1 : -1);
+    try { await portRef().collection('islemler').doc(id).set(d); } catch (e) { toast('Could not save the transaction; try again.'); }
+  }
+  async function islemSil(id) { S.isl = S.isl.filter(x => x.id !== id); render(); try { await portRef().collection('islemler').doc(id).delete(); } catch (e) {} }
+  function islemSheet(onKod) {
+    const poz = S.p.pozisyonlar.filter(p => !p.altinTur || true);
+    const tur = el('select', { id: 'i-tur' }, [el('option', { value: 'al', text: 'Buy' }), el('option', { value: 'sat', text: 'Sell' }), el('option', { value: 'temettu', text: 'Dividend' })]);
+    const vs = el('select', { id: 'i-kod' }, [...poz.map(p => el('option', { value: p.kod, text: (p.altinTur && AN[p.altinTur] ? AN[p.altinTur].n : p.kod) + (p.ad && !p.altinTur ? ' · ' + p.ad : ''), selected: p.kod === onKod ? 'selected' : false })), el('option', { value: '__yeni', text: '+ New asset' })]);
+    const yKod = el('input', { id: 'i-ykod', type: 'text', autocapitalize: 'characters', placeholder: 'e.g. EREGL' });
+    const yAd = el('input', { id: 'i-yad', type: 'text', placeholder: 'Optional' });
+    const yGrup = el('select', { id: 'i-ygrup' }, GR.map(g => el('option', { value: g.k, text: g.n })));
+    const yBirim = el('select', { id: 'i-ybirim' }, ['TL', 'USD'].map(b => el('option', { value: b, text: b })));
+    const yeniAlan = el('div', { class: 'fgrid full', style: 'grid-column:1/-1' }, [
+      el('div', { class: 'field' }, [el('label', { for: 'i-ykod', text: 'Code' }), yKod]), el('div', { class: 'field' }, [el('label', { for: 'i-yad', text: 'Name' }), yAd]),
+      el('div', { class: 'field' }, [el('label', { for: 'i-ygrup', text: 'Group' }), yGrup]), el('div', { class: 'field' }, [el('label', { for: 'i-ybirim', text: 'Currency' }), yBirim])]);
+    const tarih = el('input', { id: 'i-tarih', type: 'date', value: ymd(new Date()), max: ymd(new Date()) });
+    const adet = el('input', { id: 'i-adet', type: 'text', inputmode: 'decimal' });
+    const fiyat = el('input', { id: 'i-fiyat', type: 'text', inputmode: 'decimal' });
+    const say = el('input', { type: 'checkbox', id: 'i-say', checked: true });
+    const sayL = el('label', { class: 'chk full', for: 'i-say', style: 'grid-column:1/-1' }, [say, el('span', { text: 'Count toward this month\'s contribution' })]);
+    const st = el('div', { class: 'status' });
+    const lAdet = el('label', { for: 'i-adet', text: 'Quantity' }), lFiyat = el('label', { for: 'i-fiyat', text: 'Unit price' });
+    const sync = () => {
+      const t = tur.value; yeniAlan.hidden = !(vs.value === '__yeni' && t === 'al');
+      if (vs.value === '__yeni' && t !== 'al') vs.value = poz[0] ? poz[0].kod : '__yeni';
+      lAdet.closest('.field').hidden = t === 'temettu'; lFiyat.textContent = t === 'temettu' ? 'Net dividend amount (₺)' : 'Unit price';
+      sayL.hidden = t !== 'al';
+      const p = poz.find(x => x.kod === vs.value);
+      if (p && t !== 'temettu' && !fiyat.value) fiyat.value = n2(p.fiyat, p.fiyat < 10 ? 4 : 2);
+    };
+    tur.addEventListener('change', sync); vs.addEventListener('change', () => { fiyat.value = ''; sync(); });
+    const kaydet = el('button', { class: 'btn', type: 'button', text: 'Save', onclick: async () => {
+      const t = tur.value, q = parseNum(adet.value), f = parseNum(fiyat.value), tr = tarih.value || ymd(new Date());
+      const hata = (m) => { st.className = 'status warn'; st.textContent = m; };
+      let arr = S.p.pozisyonlar.slice(), p, i;
+      if (vs.value === '__yeni') {
+        const kod = yKod.value.trim().toUpperCase(); if (!kod) return hata('Enter the code.');
+        if (arr.some(x => x.kod === kod)) return hata(kod + ' is already in your list; pick it from the list.');
+        p = { kod, ad: yAd.value.trim(), grup: yGrup.value, birim: yBirim.value, adet: 0, fiyat: f, maliyet: f }; i = -1;
+      } else { i = arr.findIndex(x => x.kod === vs.value); p = arr[i]; }
+      if (!p) return hata('Select an asset.');
+      const kur = p.birim === 'USD' ? S.p.kur : 1;
+      if (t === 'temettu') {
+        if (!(f > 0)) return hata('Enter the dividend amount.');
+        await islemKaydet({ tarih: tr, tur: t, kod: p.kod, ad: p.ad || '', tutar_tl: Math.round(f * 100) / 100 });
+        sh.close(); render(); toast('Dividend saved'); return;
+      }
+      if (!(q > 0)) return hata('Enter the quantity.'); if (!(f > 0)) return hata('Enter the price.');
+      if (t === 'al') {
+        const yeniAdet = Number(p.adet) + q, yeniMal = (Number(p.adet) * Number(p.maliyet) + q * f) / yeniAdet;
+        const np = { ...p, adet: Math.round(yeniAdet * 1e6) / 1e6, maliyet: Math.round(yeniMal * 1e6) / 1e6 };
+        if (i >= 0) arr[i] = np; else arr.push(np);
+        await commitPositions(arr, say.checked);
+        await islemKaydet({ tarih: tr, tur: t, kod: p.kod, ad: p.ad || '', birim: p.birim, adet: q, fiyat: f, kur, tutar_tl: Math.round(q * f * kur * 100) / 100 });
+        sh.close(); toast('Buy saved');
+      } else {
+        if (q > Number(p.adet) + 1e-9) return hata('You cannot sell more than you hold (' + nAuto(p.adet) + ').');
+        const kz = (f - Number(p.maliyet)) * q * kur;
+        const kalan = Math.round((Number(p.adet) - q) * 1e6) / 1e6;
+        if (kalan <= 0) arr.splice(i, 1); else arr[i] = { ...p, adet: kalan };
+        await commitPositions(arr, false);
+        await islemKaydet({ tarih: tr, tur: t, kod: p.kod, ad: p.ad || '', birim: p.birim, adet: q, fiyat: f, kur, maliyet: Number(p.maliyet), tutar_tl: Math.round(q * f * kur * 100) / 100, kz_tl: Math.round(kz * 100) / 100 });
+        sh.close(); toast('Sale saved · ' + (kz >= 0 ? 'profit ' : 'loss ') + tl0(Math.abs(kz)));
+      }
+      render();
+    } });
+    editing = true;
+    const sh = openSheet('Add transaction', [
+      el('div', { class: 'fgrid' }, [
+        el('div', { class: 'field' }, [el('label', { for: 'i-tur', text: 'Type' }), tur]),
+        el('div', { class: 'field' }, [el('label', { for: 'i-tarih', text: 'Date' }), tarih]),
+        el('div', { class: 'field full' }, [el('label', { for: 'i-kod', text: 'Asset' }), vs]),
+        yeniAlan,
+        el('div', { class: 'field' }, [lAdet, adet]),
+        el('div', { class: 'field' }, [lFiyat, fiyat]),
+        sayL
+      ]), st, kaydet,
+      el('p', { class: 'small muted', style: 'margin:0', text: 'Buys update the average cost, sells calculate realised profit/loss automatically, and the asset quantity is updated.' }),
+      el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => sh.close() })
+    ], () => { editing = false; render(); });
+    if (!poz.length) vs.value = '__yeni';
+    sync();
+  }
+  function islemlerCard() {
+    if (!pro() || S.mode !== 'bulut') return null;
+    const list = S.isl.slice(0, 40).map(x => el('div', { class: 'item' }, [
+      el('span', { class: 'k', text: (TUR_AD[x.tur] || x.tur) + ' · ' + x.kod }),
+      el('span', { class: 'v', text: x.tur === 'sat' ? sgnTl(x.kz_tl || 0) : tl0(x.tutar_tl) }),
+      el('span', { class: 'sub', text: trShort(x.tarih) + (x.tur === 'temettu' ? ' · net' : ' · ' + nAuto(x.adet) + ' × ' + (x.birim === 'USD' ? '$' : '₺') + n2(x.fiyat)) }),
+      el('button', { class: 'p muted', type: 'button', style: 'border:0;background:none;padding:0;text-decoration:underline', text: 'Delete', onclick: (ev) => confirmInline(ev.currentTarget, () => islemSil(x.id), 'Sure?') })
+    ]));
+    return card('Transaction log · Pro', [
+      el('button', { class: 'btn', type: 'button', text: '+ Add transaction', onclick: () => islemSheet() }),
+      el('div', { style: 'height:6px' }),
+      list.length ? el('div', { class: 'list' }, list) : el('div', { class: 'empty' }, [el('b', { text: 'No transactions yet' }), 'Enter your buys, sells and dividends here; profit/loss and the yearly summary are produced automatically.']),
+      el('p', { class: 'small muted', style: 'margin:8px 0 0', text: 'Deleting a record does not revert the asset quantity; if needed, fix the asset on the Assets tab.' })
+    ]);
+  }
+  let ozetYil = new Date().getFullYear();
+  function yillikOzetCard() {
+    if (!pro() || S.mode !== 'bulut' || !S.isl.length) return null;
+    const yillar = [...new Set(S.isl.map(x => Number(String(x.tarih).slice(0, 4))))].sort((a, b) => b - a);
+    if (!yillar.includes(ozetYil)) ozetYil = yillar[0];
+    const yx = S.isl.filter(x => String(x.tarih).startsWith(String(ozetYil)));
+    const kz = yx.filter(x => x.tur === 'sat').reduce((a, x) => a + (x.kz_tl || 0), 0);
+    const tem = yx.filter(x => x.tur === 'temettu').reduce((a, x) => a + (x.tutar_tl || 0), 0);
+    const alis = yx.filter(x => x.tur === 'al').reduce((a, x) => a + (x.tutar_tl || 0), 0);
+    const kodlar = {};
+    for (const x of yx) { const k = kodlar[x.kod] || (kodlar[x.kod] = { kz: 0, tem: 0, birim: x.birim }); if (x.tur === 'sat') k.kz += x.kz_tl || 0; if (x.tur === 'temettu') k.tem += x.tutar_tl || 0; }
+    const sec = el('select', { id: 'oz-yil', onchange: (e) => { ozetYil = Number(e.target.value); render(); } }, yillar.map(y => el('option', { value: y, text: y, selected: y === ozetYil ? 'selected' : false })));
+    return card('Yearly summary · Pro', [
+      el('div', { class: 'row', style: 'margin-bottom:10px' }, [el('span', { class: 'muted small', text: 'Year' }), sec]),
+      el('div', { class: 'stats' }, [
+        el('div', { class: 'stat' }, [el('div', { class: 'l', text: 'Realised P/L' }), el('div', { class: 'x ' + (kz >= 0 ? 'pos' : 'neg'), text: sgnTl(kz) })]),
+        el('div', { class: 'stat' }, [el('div', { class: 'l', text: 'Dividends' }), el('div', { class: 'x', text: tl0(tem) })]),
+        el('div', { class: 'stat' }, [el('div', { class: 'l', text: 'Buys' }), el('div', { class: 'x', text: tl0(alis) })])
+      ]),
+      el('div', { class: 'list', style: 'margin-top:10px' }, Object.entries(kodlar).filter(([, v]) => Math.abs(v.kz) > 0.5 || v.tem > 0.5).map(([k, v]) => el('div', { class: 'item' }, [
+        el('span', { class: 'k', text: k }), el('span', { class: 'v ' + (v.kz >= 0 ? 'pos' : 'neg'), text: v.kz ? sgnTl(v.kz) : '—' }),
+        el('span', { class: 'sub', text: (v.birim === 'USD' ? 'US · ' : '') + (v.tem ? 'dividends ' + tl0(v.tem) : 'from sales') }), el('span', { class: 'p' })
+      ]))),
+      el('p', { class: 'small muted', style: 'margin:10px 0 0', text: 'Amounts are calculated at the price and rate on the transaction day, without commissions. For a tax return, take this summary to your accountant; PPI indexation and withholding tax are not included here.' })
+    ]);
+  }
+
+  // Real return: the same period measured in lira, in dollars and in grams of gold. Money added in the period is set aside (Modified Dietz).
+  let reelDonem = 'hepsi';
+  function reelGetiri(birim, bas, son) {
+    const r = (g) => birim === 'tl' ? 1 : birim === 'usd' ? g.kur : g.gram;
+    const r0 = r(bas), r1 = r(son); if (!(r0 > 0) || !(r1 > 0)) return null;
+    const v0 = bas.deger_tl / r0, v1 = son.deger_tl / r1, f = (son.maliyet_tl - bas.maliyet_tl) / ((r0 + r1) / 2);
+    const payda = v0 + f / 2; if (!(payda > 0)) return null;
+    return (v1 - v0 - f) / payda * 100;
+  }
+  function reelDonemSec() {
+    const g = S.gec.filter(x => x.kur > 0 && x.gram > 0); if (g.length < 2) return null;
+    const son = g[g.length - 1];
+    let bas = g[0];
+    if (reelDonem === '30') { const s = ymd(new Date(Date.now() - 30 * 864e5)); bas = g.find(x => x.tarih >= s) || g[0]; }
+    if (reelDonem === 'yil') { const s = new Date().getFullYear() + '-01-01'; bas = g.find(x => x.tarih >= s) || g[0]; }
+    return bas === son ? null : { bas, son };
+  }
+  function reelCard() {
+    if (!pro() || !S.p.pozisyonlar.length) return null;
+    const d = reelDonemSec();
+    const btn = (k, t) => el('button', { class: 'btn sm ' + (reelDonem === k ? '' : 'ghost'), type: 'button', text: t, onclick: () => { reelDonem = k; render(); } });
+    const kutu = (ad, v) => el('div', { class: 'stat' }, [el('div', { class: 'l', text: ad }), el('div', { class: 'x ' + (v == null ? '' : v >= 0 ? 'pos' : 'neg'), text: v == null ? '—' : sgnPct(v) })]);
+    return card('Real return · Pro', [
+      el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px' }, [btn('hepsi', 'All records'), btn('yil', 'This year'), btn('30', 'Last 30 days')]),
+      d ? el('div', { class: 'stats' }, [kutu('In TRY', reelGetiri('tl', d.bas, d.son)), kutu('In dollars', reelGetiri('usd', d.bas, d.son)), kutu('In gold grams', reelGetiri('gram', d.bas, d.son))])
+        : el('div', { class: 'note', text: 'At least two days of records are needed. The app records value, dollar rate and gold gram price together each day; results appear here after a few days.' }),
+      el('p', { class: 'small muted', style: 'margin:10px 0 0', text: d ? trDate(d.bas.tarih) + ' – ' + trDate(d.son.tarih) + '. Money you added during the period is set aside from the return. Inflation-adjusted return is not included.' : 'Inflation-adjusted return is not included.' })
+    ]);
+  }
+
+  // Excel export (SheetJS is loaded only when asked for).
+  async function excelAktar(btn) {
+    btn.disabled = true;
+    try {
+      if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+      const X = window.XLSX, wb = X.utils.book_new();
+      const ad = (p) => p.altinTur && AN[p.altinTur] ? AN[p.altinTur].n : p.kod;
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(S.p.pozisyonlar.map(p => ({ Code: ad(p), Name: p.ad || '', Group: (GN[p.grup] || GN.bist).n, Currency: p.birim, Quantity: Number(p.adet), Price: Number(p.fiyat), 'Avg. cost': Number(p.maliyet), 'Value (TRY)': Math.round(val(p) * 100) / 100, 'P/L (TRY)': Math.round((val(p) - cost(p)) * 100) / 100, 'P/L %': cost(p) ? Math.round((val(p) - cost(p)) / cost(p) * 1000) / 10 : 0 }))), 'Assets');
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(S.isl.map(x => ({ Date: x.tarih, Type: TUR_AD[x.tur] || x.tur, Code: x.kod, Quantity: x.adet || '', Price: x.fiyat || '', Currency: x.birim || 'TL', 'Rate': x.kur || '', 'Amount (TRY)': x.tutar_tl || 0, 'Realised P/L (TRY)': x.kz_tl || '' }))), 'Transactions');
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(S.ekl.map(x => ({ Month: x.ay || x.id, 'Added (TRY)': Number(x.tutar || 0), ...Object.fromEntries(GR.map(g => [g.n, Number((x.dagilim || {})[g.k] || 0)])) }))), 'Monthly contributions');
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(S.gec.map(x => ({ Date: x.tarih, 'Value (TRY)': x.deger_tl, 'Invested (TRY)': x.maliyet_tl, 'Dollar rate': x.kur || '', 'Gold gram': x.gram || '' }))), 'Value history');
+      X.writeFile(wb, 'portfolio-notebook-' + ymd(new Date()) + '.xlsx');
+      toast('Excel file downloaded');
+    } catch (e) { toast('Could not build the Excel file; check your connection.'); }
+    btn.disabled = false;
+  }
+
+  // Yearly card: a shareable picture with percentages only (amounts optional).
+  async function karneCiz(tutarlar) {
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const yil = new Date().getFullYear(), t = totals();
+    x.fillStyle = '#15241F'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#EEF2EF'; x.font = '64px "Young Serif", Georgia, serif'; x.fillText(yil + ' Portfolio Report Card', 80, 150);
+    x.fillStyle = '#9AA9A3'; x.font = '600 34px Manrope, system-ui, sans-serif'; x.fillText(aktifAd() + ' · ' + nAsset(S.p.pozisyonlar.length), 80, 205);
+    const d = (() => { const g = S.gec.filter(z => z.kur > 0 && z.gram > 0 && String(z.tarih).startsWith(String(yil))); return g.length > 1 ? { bas: g[0], son: g[g.length - 1] } : null; })();
+    const rows = [['Total P/L', sgnPct(t.kzp)], ['This year · TRY', d ? sgnPct(reelGetiri('tl', d.bas, d.son)) : '—'], ['This year · dollar', d ? sgnPct(reelGetiri('usd', d.bas, d.son)) : '—'], ['This year · gold', d ? sgnPct(reelGetiri('gram', d.bas, d.son)) : '—']];
+    rows.forEach(([a, b], i) => { const yy = 330 + i * 110; x.fillStyle = '#212B27'; x.beginPath(); x.roundRect(80, yy - 70, 920, 92, 22); x.fill(); x.fillStyle = '#9AA9A3'; x.font = '600 32px Manrope, system-ui, sans-serif'; x.fillText(a, 115, yy - 10); x.fillStyle = b.startsWith('−') ? '#EF7B6A' : '#4CC79F'; x.font = '500 46px "IBM Plex Mono", monospace'; x.textAlign = 'right'; x.fillText(b, 965, yy - 8); x.textAlign = 'left'; });
+    const renk = { kuresel: '#6E9CF0', bist: '#EA7C62', kira: '#3FBF9C', altin: '#E0B547' };
+    let a0 = -Math.PI / 2; const cx = 300, cy = 1000, R = 170;
+    for (const g of GR) { const p = t.T ? t.g[g.k] / t.T : 0; if (p <= 0) continue; x.strokeStyle = renk[g.k]; x.lineWidth = 64; x.beginPath(); x.arc(cx, cy, R, a0 + 0.02, a0 + p * 2 * Math.PI - 0.02); x.stroke(); a0 += p * 2 * Math.PI; }
+    GR.forEach((g, i) => { const yy = 880 + i * 70, p = t.T ? t.g[g.k] / t.T * 100 : 0; x.fillStyle = renk[g.k]; x.fillRect(560, yy - 26, 30, 30); x.fillStyle = '#EEF2EF'; x.font = '600 34px Manrope, system-ui, sans-serif'; x.fillText(g.n + '  %' + n2(p, 0), 610, yy); });
+    if (tutarlar) { x.fillStyle = '#EEF2EF'; x.font = '500 38px "IBM Plex Mono", monospace'; x.fillText('Value ' + tl0(t.T) + ' · Invested ' + tl0(t.C), 80, 760); }
+    x.fillStyle = '#9AA9A3'; x.font = '500 26px Manrope, system-ui, sans-serif'; x.fillText('Portfolio Notebook · not investment advice', 80, H - 70);
+    return c;
+  }
+  async function karneSheet() {
+    const tut = el('input', { type: 'checkbox', id: 'k-tutar' });
+    const img = el('img', { alt: 'Yearly portfolio report card', style: 'width:100%;border-radius:14px;display:block' });
+    let canvas = null;
+    const ciz = async () => { canvas = await karneCiz(tut.checked); img.src = canvas.toDataURL('image/png'); };
+    tut.addEventListener('change', ciz);
+    const indir = el('button', { class: 'btn', type: 'button', text: 'Download image', onclick: () => { const a = el('a', { href: img.src, download: 'portfolio-report-card-' + new Date().getFullYear() + '.png' }); document.body.append(a); a.click(); a.remove(); } });
+    const paylas = el('button', { class: 'btn ghost', type: 'button', text: 'Share', onclick: () => canvas && canvas.toBlob(async (b) => {
+      const f = new File([b], 'portfolio-report-card.png', { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'My portfolio report card' }); else toast('This device cannot share directly; download the image and share it.'); } catch (e) {}
+    }) });
+    const sh = openSheet('Yearly report card', [img, el('label', { class: 'chk', for: 'k-tutar' }, [tut, el('span', { text: 'Also show amounts (default: percentages only)' })]), el('div', { class: 'btns' }, [indir, paylas]), el('button', { class: 'btn ghost', type: 'button', text: 'Close', onclick: () => sh.close() })]);
+    await ciz();
+  }
+  function proAraclar() {
+    if (!pro()) return null;
+    const ex = el('button', { class: 'btn ghost', type: 'button', text: 'Export to Excel' }); ex.addEventListener('click', () => excelAktar(ex));
+    return el('div', { class: 'btns', style: 'margin-top:10px' }, [ex, el('button', { class: 'btn ghost', type: 'button', text: 'Yearly report card', onclick: () => karneSheet() })]);
+  }
+  function proCard() {
+    if (!STANDALONE || !FB.hazir) return null;
+    if (pro()) return card('Pro', [el('div', { style: 'display:flex;gap:8px;align-items:center' }, [el('span', { class: 'durum pro', text: S.rol === 'sahip' ? 'Pro · owner' : 'Pro active' })]), el('p', { class: 'small muted', style: 'margin:8px 0 0', text: 'Multiple portfolios (Account), transaction log and yearly summary (History), real return (Summary), Excel and yearly report card (Data and backup) are unlocked.' })]);
+    return card('Pro', [el('ul', { class: 'tips' }, ['Multiple portfolios', 'Transaction log: buys, sells, dividends; realised profit/loss', 'Yearly summary (to help prepare a tax return)', 'Real return: in TRY, dollars and gold grams', 'Excel export and a shareable yearly report card'].map(t => el('li', { text: t }))),
+      el('div', { class: 'note', text: 'Pro is not available yet.' })]);
+  }
+
+  // Feedback replies: the owner answers inside the app, the sender reads it under "My messages".
+  let mesajlarim = null;
+  function mesajlarimCard() {
+    if (!STANDALONE || !FB.user || !FB.m || S.rol === 'sahip') return null;
+    const kutu = el('div', { class: 'list' });
+    const doldur = () => {
+      kutu.textContent = '';
+      if (mesajlarim === null) { kutu.append(el('div', { class: 'small muted', text: 'Loading…' })); return; }
+      if (!mesajlarim.length) { kutu.append(el('div', { class: 'small muted', text: 'Messages you send and their replies appear here.' })); return; }
+      for (const g of mesajlarim) kutu.append(el('div', { class: 'item', style: 'grid-template-columns:1fr' }, [
+        el('span', { class: 'sub', text: (g.tur || 'Message') + ' · ' + (g.zaman ? trTime(g.zaman) : '') }),
+        el('span', { style: 'white-space:pre-wrap;overflow-wrap:anywhere', text: g.metin || '' }),
+        g.yanit ? el('div', { class: 'yanit' }, [el('b', { text: 'Reply · ' + (g.yanitZaman ? trTime(g.yanitZaman) : '') }), el('div', { style: 'white-space:pre-wrap;overflow-wrap:anywhere', text: g.yanit })]) : el('span', { class: 'sub', text: 'No reply yet' })
+      ]));
+    };
+    if (mesajlarim === null) {
+      const fs = FB.m.fs;
+      fs.getDocs(fs.query(fs.collection(FB.store, 'geribildirim'), fs.where('uid', '==', FB.user.uid), fs.limit(30)))
+        .then(q => { mesajlarim = q.docs.map(d => d.data()).sort((a, b) => (a.zaman < b.zaman ? 1 : -1)); doldur(); })
+        .catch(() => { mesajlarim = []; doldur(); });
+    }
+    doldur();
+    return card('My messages', kutu);
+  }
+
+  /* ---------- News written for the app: list, and one page per story (#haber-<id>) ---------- */
+  S.haberId = null;
+  const hashHaber = () => { const m = /^#haber-([A-Za-z0-9._~-]+)$/.exec(location.hash || ''); return m ? m[1] : null; };
+  async function haberleriYukle() {
+    if (!STANDALONE) return;
+    try { const r = await fetch('news.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { const j = await r.json(); S.haberler = Array.isArray(j) ? j : (j.liste || []); } } catch (e) {}
+  }
+  function haberDetay(n) {
+    const held = new Set(S.p.pozisyonlar.map(p => String(p.kod).toUpperCase()));
+    const geri = el('button', { class: 'btn sm ghost', type: 'button', text: '← News', onclick: () => { if (history.length > 1 && hashHaber()) history.back(); else { location.hash = ''; S.haberId = null; render(); } } });
+    return [
+      el('div', {}, [geri]),
+      el('article', { class: 'card news-page' }, [
+        el('div', { class: 'when', text: n.t ? trTime(n.t) : '' }),
+        el('h1', { text: n.baslik }),
+        el('p', { class: 'lead', text: n.ozet }),
+        ...(Array.isArray(n.metin) ? n.metin : [n.metin || '']).filter(Boolean).map(p => el('p', { text: p })),
+        (n.hisseler && n.hisseler.length) ? el('div', {}, [el('h2', { text: 'Related stocks · today' }), el('div', { class: 'stk' }, n.hisseler.map(([k, pz]) => el('span', { class: held.has(k) ? 'mine' : '' }, [k, degSpan(k, pz || 'bist')])))]) : null,
+        (n.kaynaklar && n.kaynaklar.length) ? el('div', {}, [el('h2', { text: 'Sources' }), el('ul', { class: 'kaynak' }, n.kaynaklar.map(k => el('li', {}, [el('a', { href: k.url, target: '_blank', rel: 'noopener', text: k.ad || k.url })])))]) : null,
+        el('p', { class: 'small muted', style: 'margin:0', text: 'This text is a short rewrite of the source articles made with AI assistance; it may contain errors. It is not investment advice. See the sources for details.' })
+      ])
+    ];
+  }
+
+  function scrHesap() {
+    return [hesapCard(), proCard(), portfoylerCard(), dataCard(), geriBildirimCard(), mesajlarimCard(), gelenlerCard(), yasalCard(), S.loaded ? connectCard() : null];
+  }
+
+  function scrGecmis() {
+    const t = totals();
+    const totalEkl = S.ekl.reduce((s, x) => s + Math.max(0, Number(x.tutar || 0)), 0);
+    const stats = el('div', { class: 'stats' }, [
+      el('div', { class: 'stat' }, [el('div', { class: 'l', text: 'Total contributed' }), el('div', { class: 'x', text: tl0(totalEkl) })]),
+      el('div', { class: 'stat' }, [el('div', { class: 'l', text: 'Months with contributions' }), el('div', { class: 'x', text: String(S.ekl.filter(x => Number(x.tutar) > 0).length) })]),
+      el('div', { class: 'stat' }, [el('div', { class: 'l', text: 'Current P/L' }), el('div', { class: 'x ' + (t.kz >= 0 ? 'pos' : 'neg'), text: S.p.pozisyonlar.length ? sgnTl(t.kz) : '—' })])
+    ]);
+    const g = S.gec;
+    const chart = g.length ? [lineChart([{ v: g.map(x => x.deger_tl), c: 'var(--accent)' }, { v: g.map(x => x.maliyet_tl), c: 'var(--ink-2)', dash: '4 4' }], g.map(x => trShort(x.tarih)), { fmt: v => Math.round(v / 1000) + 'k', label: 'Portfolio value and cost' }),
+      el('div', { class: 'row small', style: 'margin-top:8px' }, [el('span', { class: 'muted', text: 'Solid: value · Dashed: invested' }), el('span', { class: 'muted', text: g.length + (g.length === 1 ? ' day' : ' days') })]),
+      el('p', { class: 'small muted', style: 'margin:8px 0 0', text: 'Each time you update an asset or the rate, that day\'s value is added automatically.' })]
+      : el('div', { class: 'empty' }, [el('b', { text: 'No history yet' }), 'The chart builds itself as you update your assets.']);
+    const list = S.ekl.length ? el('div', { class: 'list' }, S.ekl.map(x => el('div', { class: 'item' }, [
+      el('span', { class: 'k', text: trMonth(x.ay || x.id) }),
+      el('span', { class: 'v', text: tl0(Math.max(0, Number(x.tutar || 0))) }),
+      el('span', { class: 'sub', text: GR.filter(gg => x.dagilim && x.dagilim[gg.k] > 0.5).map(gg => gg.n + ' ' + tl0(x.dagilim[gg.k])).join(' · ') || '—' }),
+      el('button', { class: 'p muted', type: 'button', style: 'border:0;background:none;padding:0;text-decoration:underline', text: 'Delete', 'aria-label': trMonth(x.ay || x.id) + ': delete record', onclick: (ev) => confirmInline(ev.currentTarget, () => delSub('eklemeler', x.id), 'Sure?') })
+    ]))) : el('div', { class: 'empty' }, [el('b', { text: 'No contributions yet' }), 'When you increase a quantity in your assets, that month\'s contribution is recorded automatically.']);
+    return [card('Summary', stats), yillikOzetCard(), islemlerCard(), card('Value history', chart), card('Monthly contributions', list)];
+  }
+
+  function dataCard() {
+    const cloud = S.mode === 'bulut';
+    const modeLine = el('div', { class: 'mode' }, [icon(cloud ? 'cloud' : 'phone'), el('div', {}, [
+      el('div', { style: 'font-weight:700', text: cloud ? 'Saving to your account' : 'Saving on this device' }),
+      el('div', { class: 'muted', text: cloud ? (STANDALONE && FB.user ? 'Your data is linked to the ' + (FB.user.email || 'Google') + ' account and is visible only to you. You see the same notebook from any device you sign in on.' : 'Your data is linked to your claude.ai account and is visible only to you. You see the same notebook on any device you open it on.') : (STANDALONE ? 'Your data stays on this device, inside the app; nobody else can see it.' : 'Your data stays in this device\'s browser; nobody else can see it.') + ' If you clear browser data or change devices it is lost, so download a backup from time to time.' })
+    ])]);
+    const btns = el('div', { class: 'btns' }, [
+      STANDALONE ? iconBtn('down', 'Download backup', 'ghost', () => {
+        const blob = new Blob([JSON.stringify({ surum: 3, p: S.p, eklemeler: S.ekl, gecmis: S.gec, islemler: S.isl }, null, 1)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'portfolio-notebook-' + ymd(new Date()) + '.json'; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Backup downloaded');
+      }) : S.dl ? iconBtn('down', 'Download backup', 'ghost', async () => {
+        try { await S.dl.save({ filename: 'portfolio-notebook-' + ymd(new Date()) + '.json', data: JSON.stringify({ surum: 3, p: S.p, eklemeler: S.ekl, gecmis: S.gec, islemler: S.isl }, null, 1) }); toast('Backup downloaded'); }
+        catch (e) { if (e && e.code !== 'declined') toast('Could not download the backup.'); }
+      }) : null,
+      iconBtn('up', 'Restore from backup', 'ghost', () => document.getElementById('jsonPick').click(), { style: S.dl || STANDALONE ? '' : 'grid-column:1/-1' })
+    ]);
+    const geri = !STANDALONE && S.mode !== 'bulut' ? el('button', { class: 'btn ghost', type: 'button', text: 'Back to sign-in screen', style: 'margin-top:10px;width:100%', onclick: () => { setGiris(null); S.tab = 'ozet'; render(); window.scrollTo({ top: 0 }); } }) : null;
+    return card('Data and backup', [modeLine, el('div', { style: 'height:14px' }), btns, proAraclar(), geri]);
+  }
+
+  /* ---------- edit sheet (autosave) ---------- */
+  let editing = false;
+  function openSheet(title, content, onClose) {
+    const sheet = el('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [el('div', { class: 'grab' }), el('h3', { text: title }), ...[].concat(content)]);
+    const scrim = el('div', { class: 'scrim', onclick: (e) => { if (e.target === scrim) close(); } }, sheet);
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    function close() { scrim.remove(); document.removeEventListener('keydown', onKey); if (onClose) onClose(); }
+    document.addEventListener('keydown', onKey);
+    document.querySelectorAll('.scrim').forEach(x => x.remove());
+    document.body.append(scrim);
+    return { close, sheet };
+  }
+
+  function editSheet(p, preset) {
+    const isNew = !p; let savedKod = p ? p.kod : null;
+    const d = p ? { ...p } : { kod: '', ad: '', grup: 'bist', adet: '', fiyat: '', maliyet: '', birim: 'TL', ...(preset || {}) };
+    if (isNew && d.altinTur && AN[d.altinTur]) { d.kod = AN[d.altinTur].kod; d.ad = AN[d.altinTur].n; if (altinFiyat(d.altinTur)) d.fiyat = altinFiyat(d.altinTur); }
+    const turSel = el('select', { id: 'e-tur' }, [el('option', { value: '', text: 'Gold fund or other (enter price manually)', selected: !d.altinTur ? 'selected' : false }), ...ALTIN.map(a => el('option', { value: a.k, selected: d.altinTur === a.k ? 'selected' : false, text: a.n + (altinFiyat(a.k) ? ' · live price' : '') }))]);
+    const turField = el('div', { class: 'field full' }, [el('label', { for: 'e-tur', text: 'Gold type' }), turSel]);
+    const turNote = el('div', { class: 'small muted full', style: 'grid-column:1/-1;margin-top:-4px' });
+    const certNote = el('div', { class: 'note full', style: 'grid-column:1/-1', text: 'Gold certificates (e.g. ALTIN.S1) trade on the exchange; add them via "Add asset" as a BIST stock.' });
+    const goldMode = !!d.altinTur;
+    const status = el('div', { class: 'status', text: isNew ? (d.altinTur ? 'Saved automatically once you enter the amount and purchase price.' : 'Saved automatically once you enter the code, quantity, price and cost.') : 'Changes are saved automatically.' });
+    const fv = (v) => v === '' || v == null ? '' : nAuto(v);
+    const inp = (id, label, value, extra = {}) => el('div', { class: 'field' + (extra.full ? ' full' : '') }, [el('label', { for: id, text: label }), el('input', { id, value, ...extra, full: null })]);
+    const grpSel = el('select', { id: 'e-grup' }, GR.map(g => el('option', { value: g.k, selected: d.grup === g.k ? 'selected' : false, text: g.n })));
+    const birSel = el('select', { id: 'e-birim' }, ['TL', 'USD'].map(b => el('option', { value: b, selected: d.birim === b ? 'selected' : false, text: b })));
+    const countBox = el('input', { type: 'checkbox', id: 'e-say', checked: true });
+    let timer, busy = false, again = false;
+    const read = () => {
+      const g = (id) => document.getElementById(id).value;
+      const np = { kod: g('e-kod').trim().toUpperCase(), ad: g('e-ad').trim(), grup: grpSel.value, birim: birSel.value, adet: parseNum(g('e-adet')), fiyat: parseNum(g('e-fiyat')), maliyet: parseNum(g('e-maliyet')) };
+      const tur = grpSel.value === 'altin' ? turSel.value : '';
+      if (tur) { np.altinTur = tur; np.birim = 'TL'; const f = altinFiyat(tur); if (f) np.fiyat = f; }
+      return np;
+    };
+    let turTouched = false;
+    const sync = () => {
+      const isAl = grpSel.value === 'altin'; turField.hidden = !isAl;
+      if (isAl && isNew && !savedKod && !turTouched && !turSel.value) turSel.value = 'gram';
+      const fiziki = isAl && !!turSel.value;
+      for (const id of ['e-kod', 'e-ad', 'e-birim']) { const f = document.getElementById(id); if (f) f.closest('.field').hidden = fiziki; }
+      if (!isAl && isNew && !savedKod) { const ko = document.getElementById('e-kod'), ad = document.getElementById('e-ad'); if (ko && ALTIN.some(x => x.kod === ko.value.trim().toUpperCase())) { ko.value = ''; if (ALTIN.some(x => x.n === ad.value)) ad.value = ''; } }
+      const tur = isAl ? turSel.value : '', a = AN[tur], f = tur ? altinFiyat(tur) : null;
+      const fi = document.getElementById('e-fiyat'), ko = document.getElementById('e-kod'), ad = document.getElementById('e-ad');
+      if (!fi) return;
+      document.querySelector('label[for="e-adet"]').textContent = a ? (a.u === 'gram' ? 'Grams' : 'Pieces') : 'Quantity';
+      document.querySelector('label[for="e-maliyet"]').textContent = a ? 'Purchase price (₺ per ' + (a.u === 'gram' ? 'gram' : 'piece') + ')' : 'Average cost';
+      if (a) {
+        birSel.value = 'TL'; birSel.disabled = true;
+        if (f) { fi.value = n2(f); fi.readOnly = true; turNote.textContent = 'The price is taken automatically from the live market price and changes as it updates.'; }
+        else { fi.readOnly = false; turNote.textContent = 'No live price right now; enter the price manually.'; }
+        if (isNew && !savedKod && (!ko.value || ALTIN.some(x => x.kod === ko.value.trim().toUpperCase()))) { ko.value = a.kod; if (!ad.value || ALTIN.some(x => x.n === ad.value)) ad.value = a.n; }
+      } else { birSel.disabled = false; fi.readOnly = false; turNote.textContent = ''; }
+      turNote.hidden = !turNote.textContent;
+      certNote.hidden = !isAl || !!tur;
+      if (goldMode) certNote.hidden = false;
+    };
+    async function doSave() {
+      if (busy) { again = true; return; }
+      const np = read();
+      if (!np.kod || !(np.adet >= 0) || !(np.fiyat >= 0) || !(np.maliyet >= 0)) { status.className = 'status'; status.textContent = goldMode ? 'Amount and purchase price are required to save.' : 'Code, quantity, price and cost are required to save.'; return; }
+      const arr = S.p.pozisyonlar.slice();
+      const i = savedKod ? arr.findIndex(x => x.kod === savedKod) : -1;
+      if (i < 0 && arr.some(x => x.kod === np.kod)) { status.className = 'status'; status.textContent = (np.altinTur && AN[np.altinTur] ? AN[np.altinTur].n + ' is already in your list' : np.kod + ' is already in your list') + '; tap it in the list to update it.'; return; }
+      if (i >= 0 && JSON.stringify(arr[i]) === JSON.stringify(np)) return;
+      if (i >= 0) arr[i] = np; else arr.push(np);
+      busy = true; status.className = 'status'; status.textContent = 'Saving…';
+      const ok = await commitPositions(arr, countBox.checked);
+      busy = false;
+      if (ok) { savedKod = np.kod; document.getElementById('e-kod') && (document.getElementById('e-kod').readOnly = true); delBtn.hidden = false; status.className = 'status ok'; status.textContent = 'Saved'; }
+      if (again) { again = false; doSave(); }
+    }
+    const sched = () => { clearTimeout(timer); status.className = 'status'; status.textContent = '…'; timer = setTimeout(doSave, 700); };
+    const delBtn = el('button', { type: 'button', class: 'btn danger', text: 'Delete asset', hidden: isNew ? 'hidden' : false, onclick: (e) => confirmInline(e.currentTarget, async () => {
+      clearTimeout(timer); sh.close(); const k = savedKod; await commitPositions(S.p.pozisyonlar.filter(x => x.kod !== k), false); toast(k + ' deleted');
+    }) });
+    const autoFiyat = () => {
+      const ko = document.getElementById('e-kod'), fi = document.getElementById('e-fiyat'); if (!ko || !fi || fi.readOnly) return;
+      const f = piyasaFiyat({ kod: ko.value, birim: birSel.value, grup: grpSel.value });
+      if (f && (!fi.value || fi.dataset.auto === '1')) { fi.value = n2(f, f < 10 ? 4 : 2); fi.dataset.auto = '1'; turNote.hidden = false; turNote.textContent = 'The current price was taken from the market automatically.'; }
+    };
+    const form = el('div', { class: 'fgrid', oninput: (e) => { if (e.target.id === 'e-fiyat') e.target.dataset.auto = ''; if (e.target.id === 'e-kod') autoFiyat(); sched(); }, onchange: (e) => { if (e.target === turSel) turTouched = true; if (e.target === grpSel || e.target === turSel) sync(); if (e.target === grpSel || e.target === birSel) autoFiyat(); sched(); } }, [
+      inp('e-kod', 'Code', d.kod, { type: 'text', autocapitalize: 'characters', readonly: isNew ? false : 'readonly' }),
+      inp('e-ad', 'Name', d.ad, { type: 'text' }),
+      el('div', { class: 'field' }, [el('label', { for: 'e-grup', text: 'Group' }), grpSel]),
+      el('div', { class: 'field' }, [el('label', { for: 'e-birim', text: 'Currency' }), birSel]),
+      turField, turNote, certNote,
+      inp('e-adet', 'Quantity', fv(d.adet), { type: 'text', inputmode: 'decimal' }),
+      inp('e-fiyat', 'Current price', fv(d.fiyat), { type: 'text', inputmode: 'decimal' }),
+      inp('e-maliyet', 'Average cost', fv(d.maliyet), { type: 'text', inputmode: 'decimal', full: true }),
+      el('label', { class: 'chk full', for: 'e-say' }, [countBox, el('span', { text: 'Count the cost increase toward this month\'s contribution (leave on if you made a new purchase; turn off if you are only correcting)' })])
+    ]);
+    const top = !gorselVar() ? null : iconBtn('image', 'Fill from screenshot', 'ghost', () => { clearTimeout(timer); sh.close(); pickImages(); });
+    editing = true;
+    const sh = openSheet(isNew ? (d.altinTur ? 'Add gold' : 'New asset') : (d.altinTur && AN[d.altinTur] ? AN[d.altinTur].n : d.kod), [top, form, status, el('button', { type: 'button', class: 'btn', text: 'Done', onclick: async () => { clearTimeout(timer); await doSave(); sh.close(); } }), delBtn], () => { editing = false; clearTimeout(timer); render(); });
+    if (goldMode) {
+      // Physical gold: no code, name, group or currency to fill; the type says it all.
+      for (const id of ['e-kod', 'e-ad', 'e-grup', 'e-birim']) { const f = document.getElementById(id); if (f) f.closest('.field').hidden = true; }
+      const tl = turField.querySelector('label'); if (tl) tl.textContent = 'Gold';
+    }
+    sync();
+    setTimeout(() => { const f = document.getElementById(isNew && !d.altinTur ? 'e-kod' : 'e-adet'); if (f) f.focus(); }, 60);
+  }
+
+  /* ---------- screenshot import ---------- */
+  function pickImages() {
+    if (!S.riza) { rizaIste(pickImages); return; }
+    if (STANDALONE) return;
+    if (!S.sample || S.sampleDenied) { connectSheet('To read screenshots you need to allow the app to use Claude.'); return; }
+    const f = document.getElementById('imgPick'); if (S.imgLim && S.imgLim.mediaTypes) f.accept = S.imgLim.mediaTypes.join(','); f.value = ''; f.click();
+  }
+
+  /* ---------- connect to Claude ---------- */
+  const connected = () => !!(S.uid && S.sample && !S.sampleDenied);
+  async function connectNow(btn) {
+    if (!S.riza) { rizaIste(() => connectNow(btn)); return; }
+    const cl = window.claude;
+    const perms = cl && cl.use ? await cl.use('permissions').catch(() => null) : null;
+    if (!cl || !perms) { toast('Sign in to claude.ai first, then reopen this link.'); return; }
+    if (btn) btn.disabled = true;
+    let st = {};
+    try { st = await perms.request(['sample', 'db', 'user', 'downloads']); } catch (e) {}
+    if (btn) btn.disabled = false;
+    if (st.sample === 'denied') {
+      try { await perms.manage(); st.sample = await perms.state('sample'); } catch (e) { toast('You can turn on Claude access from the page\'s Permissions menu.'); return; }
+    }
+    if (st.sample === 'granted' || st.sample === 'prompt' || st.db === 'granted') { toast('Connecting…'); setTimeout(() => location.reload(), 400); }
+    else toast('Could not connect. Make sure you are signed in to claude.ai.');
+  }
+  function connectBody(reason) {
+    const b = el('button', { class: 'btn', type: 'button' }, [el('span', { text: 'Connect with Claude' })]);
+    b.addEventListener('click', () => connectNow(b));
+    return [
+      el('p', { style: 'margin:0', text: reason || 'Once connected to Claude you can read your portfolio from screenshots, fetch the official dollar rate automatically and (where possible) store your data in your account.' }),
+      b,
+      el('p', { class: 'small muted', style: 'margin:0' }, ['If you are signed out, first ', el('a', { href: 'https://claude.ai/login', target: '_blank', rel: 'noopener', text: 'sign in at claude.ai' }), ', then reopen this page. The connection is free; reading screenshots uses your own Claude usage allowance.'])
+    ];
+  }
+  function connectSheet(reason) { const sh = openSheet('Connect with Claude', [...connectBody(reason), el('button', { class: 'btn ghost', type: 'button', text: 'Not now', onclick: () => sh.close() })]); }
+  function connectCard() { return STANDALONE || connected() ? null : card('Claude connection', connectBody()); }
+  document.getElementById('imgPick').addEventListener('change', (e) => { const files = Array.from(e.target.files || []); if (files.length) importImages(files.slice(0, (S.imgLim && S.imgLim.maxCount) || 4)); });
+
+  const PROMPT = `These images are from the portfolio screen of an investment app (usually a brokerage app). Read every asset you can see.
+Return only this JSON: {"varliklar":[{"kod":"THYAO","ad":"Turkish Airlines","grup":"bist","birim":"TL","adet":2,"fiyat":283.0,"maliyet":300.0}]}
+Rules:
+- Write numbers as JSON numbers with a decimal point. The screen may use Turkish formatting: "1.234,56" = 1234.56, "0,2050" = 0.205.
+- "fiyat" is the current unit price and "maliyet" is the average cost per unit. Do not put the total position value in place of the price.
+- "birim": "USD" for US stocks and ETFs (price in $), "TL" for everything else.
+- "grup": US stock/ETF → "kuresel"; Borsa Istanbul stocks and equity funds → "bist"; lease-certificate, money-market and debt-instrument funds → "kira"; gold or precious-metal funds → "altin". If unsure, guess from the fund name.
+- Do not invent a field that is not visible on screen; write null. Do not count group headings (e.g. "US Stocks") as assets.
+- If the same code appears in more than one image, write it once.`;
+
+  async function importImages(files) {
+    let ctl = new AbortController();
+    const stat = el('div', { class: 'status', text: 'Reading screenshot… This can take 10–40 seconds.' });
+    const sh = openSheet('Reading from image', [el('div', { class: 'dropzone' }, [icon('image'), el('div', { text: files.length + ' image(s) selected' }), stat]), el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => { ctl.abort(); sh.close(); } })]);
+    let res;
+    try { res = await S.sample.json(PROMPT, { images: files, signal: ctl.signal }); }
+    catch (e) {
+      if (e && e.code === 'cancelled') return;
+      let msg = { not_granted: 'Permission for reading images was not granted.', rate_limited: 'Too many requests right now; try again shortly.', image_rejected: 'This image could not be read; try another screenshot.', invalid_json: 'Could not extract an asset list from the image; try a clearer screenshot.', session_expired: 'Your session has ended; sign in to claude.ai again.', images_unavailable: 'Images cannot be read in this view.' }[e && e.code] || 'Reading could not be completed; try again.';
+      if (e && (e.code === 'not_granted' || e.code === 'session_expired')) { S.sampleDenied = true; sh.close(); render(); connectSheet(msg + ' To try again, connect with Claude.'); return; }
+      if (e && e.name === 'AbortError') return;
+      if (e && e.code === 'api') msg = e.message;
+      if (e && e.code === 'images_unavailable') msg = 'Images cannot be sent in this app view. Open the page in a browser (claude.ai) and try again.';
+      stat.textContent = msg; stat.className = 'status warn'; return;
+    }
+    const items = (res && Array.isArray(res.varliklar) ? res.varliklar : Array.isArray(res) ? res : []).map(x => ({
+      kod: String(x.kod || '').trim().toUpperCase(), ad: String(x.ad || '').trim(), grup: GN[x.grup] ? x.grup : 'bist', birim: x.birim === 'USD' ? 'USD' : 'TL',
+      adet: Number(x.adet), fiyat: Number(x.fiyat), maliyet: Number(x.maliyet)
+    })).filter(x => x.kod);
+    sh.close();
+    if (!items.length) { toast('No assets found in the image.'); return; }
+    reviewImport(items);
+  }
+
+  function reviewImport(items) {
+    const wasEmpty = !S.p.pozisyonlar.length;
+    const ok = (x) => x.adet >= 0 && x.fiyat >= 0 && x.maliyet >= 0 && [x.adet, x.fiyat, x.maliyet].every(Number.isFinite);
+    const boxes = [];
+    const rows = items.map((x, i) => {
+      const ex = S.p.pozisyonlar.find(p => p.kod === x.kod), good = ok(x);
+      const cb = el('input', { type: 'checkbox', id: 'imp-' + i, checked: good, disabled: good ? false : 'disabled', 'aria-label': x.kod + ' save' }); boxes.push(cb);
+      const cur = x.birim === 'USD' ? '$' : '₺';
+      return el('label', { class: 'imp-item', for: 'imp-' + i }, [cb, el('span', { class: 'k', text: x.kod + (x.ad ? ' · ' + x.ad : '') }),
+        el('span', { class: 'tag ' + (!good ? 'miss' : ex ? '' : 'new'), text: !good ? 'Missing info' : ex ? 'Will update' : 'New' }),
+        el('span', { class: 'sub', text: good ? nAuto(x.adet) + ' units · price ' + cur + n2(x.fiyat) + ' · cost ' + cur + n2(x.maliyet) + ' · ' + GN[x.grup].n : 'You can fill in unreadable fields manually later' })]);
+    });
+    const say = el('input', { type: 'checkbox', id: 'imp-say', checked: !wasEmpty });
+    const saveBtn = el('button', { class: 'btn', type: 'button', text: 'Save selected', onclick: async () => {
+      const chosen = items.filter((x, i) => boxes[i].checked); if (!chosen.length) { toast('You have not selected any assets to save.'); return; }
+      saveBtn.disabled = true;
+      const arr = S.p.pozisyonlar.slice();
+      for (const x of chosen) { const i = arr.findIndex(p => p.kod === x.kod); const prev = i >= 0 ? arr[i] : null; const np = { ...x, ad: x.ad || (prev && prev.ad) || '' }; if (i >= 0) arr[i] = np; else arr.push(np); }
+      const done = await commitPositions(arr, say.checked);
+      sh.close(); if (done) toast(nAsset(chosen.length) + ' saved');
+    } });
+    editing = true;
+    const sh = openSheet('Assets read', [
+      el('p', { class: 'small muted', style: 'margin:0', text: 'Review them; ticked items will be saved. Assets with the same code are updated, others are left untouched.' }),
+      el('div', {}, rows),
+      el('label', { class: 'chk', for: 'imp-say' }, [say, el('span', { text: wasEmpty ? 'This is an initial entry; do not count it toward this month\'s contribution (recommended)' : 'Count the cost increase toward this month\'s contribution' })]),
+      saveBtn, el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => sh.close() })
+    ], () => { editing = false; render(); });
+    if (wasEmpty) { say.checked = false; say.nextSibling.textContent = 'Count the cost toward this month\'s contribution (leave off for initial setup)'; }
+  }
+
+  /* ---------- backup restore ---------- */
+  document.getElementById('jsonPick').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    let data; try { data = JSON.parse(await f.text()); } catch (er) { toast('This file could not be read.'); return; }
+    if (!data || !data.p || !Array.isArray(data.p.pozisyonlar)) { toast('This is not a Portfolio Notebook backup.'); return; }
+    const sh = openSheet('Restore backup', [
+      el('p', { style: 'margin:0', text: data.p.pozisyonlar.length + ' assets, ' + (data.eklemeler || []).length + ' monthly contributions and ' + (data.gecmis || []).length + ' daily values found. Your current notebook will be replaced with them.' }),
+      el('button', { class: 'btn', type: 'button', text: 'Restore backup', onclick: async (ev) => {
+        ev.currentTarget.disabled = true;
+        S.p = { ...EMPTY(), ...data.p };
+        const oldE = S.ekl.map(x => x.id), oldG = S.gec.map(x => x.id), oldI = S.isl.map(x => x.id);
+        if (S.mode === 'bulut') { for (const id of oldE) await portRef().collection('eklemeler').doc(id).delete().catch(() => {}); for (const id of oldG) await portRef().collection('gecmis').doc(id).delete().catch(() => {}); }
+        if (S.mode === 'bulut') for (const id of oldI) await portRef().collection('islemler').doc(id).delete().catch(() => {});
+        S.ekl = []; S.gec = []; S.isl = [];
+        await savePort();
+        for (const x of data.eklemeler || []) if (x.id) await saveSub('eklemeler', x.id, strip(x));
+        for (const x of data.gecmis || []) if (x.id) await saveSub('gecmis', x.id, strip(x));
+        if (S.mode === 'bulut') for (const x of data.islemler || []) if (x.id) { await portRef().collection('islemler').doc(x.id).set(strip(x)).catch(() => {}); S.isl.push(x); }
+        sh.close(); render(); toast('Backup restored');
+      } }),
+      el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => sh.close() })
+    ]);
+  });
+
+  /* ---------- sign-in gate ---------- */
+  const CLAUDE_URL = ''; // optional: link to a claude.ai-hosted version of the app; leave empty to hide the Claude button
+  const girisSecimi = () => { try { return localStorage.getItem('pd-giris'); } catch (e) { return 'cihaz'; } };
+  const setGiris = (v) => { try { if (v) localStorage.setItem('pd-giris', v); else localStorage.removeItem('pd-giris'); } catch (e) {} };
+  const needsGate = () => S.loaded && (!girisSecimi() || (STANDALONE && girisSecimi() === 'hesap' && S.mode !== 'bulut')) && !(STANDALONE && S.mode === 'bulut') && !(!STANDALONE && (S.mode === 'bulut' || connected()));
+  function gateScreen() {
+    const mark = el('div', { class: 'mark', 'aria-hidden': 'true' });
+    mark.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#6E9CF0" stroke-width="2.4" stroke-dasharray="13.14 47.12" stroke-dashoffset="-0.50" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#EA7C62" stroke-width="2.4" stroke-dasharray="13.14 47.12" stroke-dashoffset="-14.64" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#3FBF9C" stroke-width="2.4" stroke-dasharray="13.14 47.12" stroke-dashoffset="-28.77" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#E0B547" stroke-width="2.4" stroke-dasharray="3.71 47.12" stroke-dashoffset="-42.91" transform="rotate(-90 12 12)"/><text x="12.15" y="15.6" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="10.5" fill="#EEF2EF">P</text></svg>';
+    const claudeBtn = el('button', { class: 'btn', type: 'button', text: STANDALONE ? 'Open claude.ai version' : 'Connect with Claude' });
+    claudeBtn.hidden = STANDALONE && !CLAUDE_URL;
+    claudeBtn.addEventListener('click', () => {
+      if (!S.riza) { rizaIste(() => claudeBtn.click()); return; }
+      if (STANDALONE) { if (CLAUDE_URL) { const a = el('a', { href: CLAUDE_URL, target: '_blank', rel: 'noopener' }); document.body.append(a); a.click(); a.remove(); } render(); }
+      else connectNow(claudeBtn);
+    });
+    const devamBtn = el('button', { class: 'btn ghost', type: 'button', text: 'Continue without an account', onclick: () => { setGiris('cihaz'); render(); } });
+    if (STANDALONE) return [el('div', { class: 'gate' }, [
+      mark,
+      el('h1', { text: 'Your portfolio in one notebook' }),
+      el('p', { class: 'lead', text: 'Track your stocks, funds and gold from your brokerage; see how much to add each month and where.' }),
+      FB.hazir ? el('div', { class: 'door primary' }, [el('b', { text: 'With an account' }), el('ul', {}, [el('li', { text: 'Your data is stored in your account and survives a device change' }), el('li', { text: 'Open the same notebook from any device' }), el('li', { text: 'With your Google account or email' })]),
+        el('button', { class: 'btn', type: 'button', text: 'Sign in or sign up', onclick: () => girisSheet() })]) : null,
+      el('div', { class: 'door' + (FB.hazir ? '' : ' primary') }, [el('b', { text: 'Without an account' }), el('ul', {}, [el('li', { text: 'All tracking features, live rate and gold' }), el('li', { text: 'Your data stays only on this device' }), FB.hazir ? el('li', { text: 'Switch to an account any time; your data moves with you' }) : null]), devamBtn]),
+      el('p', { class: 'fine' }, ['Not investment advice; decisions are yours. ', lnk('sartlar'), ' · ', lnk('privacy', 'Privacy')])
+    ])];
+    return [el('div', { class: 'gate' }, [
+      mark,
+      el('h1', { text: 'Your portfolio in one notebook' }),
+      el('p', { class: 'lead', text: 'Track your stocks, funds and gold from your brokerage; see how much to add each month and where.' }),
+      el('div', { class: 'door primary' }, [el('b', { text: 'With your claude.ai account' }), STANDALONE ? el('p', { class: 'small muted', style: 'margin:0', text: 'This app cannot connect to a claude.ai account. Claude features work in the claude.ai version; the button opens that version in the browser. After signing in, stay on that tab and do not come back here.' }) : null, el('ul', {}, [el('li', { text: 'Claude comments on your portfolio and explains what you could add' }), el('li', { text: 'Reads your assets from a screenshot' }), el('li', { text: 'Your data is stored in your account (where possible)' })]), claudeBtn,
+        el('p', { class: 'fine', style: 'text-align:left' }, ['No account? ', el('a', { href: 'https://claude.ai/login', target: '_blank', rel: 'noopener', text: 'Create one for free at claude.ai' }), '. Comments use your own Claude usage allowance.'])]),
+      el('div', { class: 'door' }, [el('b', { text: 'Without an account' }), el('ul', {}, [el('li', { text: 'All tracking features, live rate and gold' }), el('li', { text: 'Your data stays only on this device' })]), devamBtn]),
+      el('p', { class: 'fine' }, ['Not investment advice; decisions are yours. ', lnk('sartlar'), ' · ', lnk('privacy', 'Privacy')])
+    ])];
+  }
+
+  /* ---------- news ---------- */
+  S.haberler = null;
+  async function yanVeri() {
+    if (STANDALONE) await haberleriYukle();
+    else { const hb = await readOrtak('haberler'); if (hb) S.haberler = Array.isArray(hb) ? hb : (hb.liste || null); }
+    render();
+  }
+  function degSpan(kod, pazar) {
+    const m = S.piyasa && S.piyasa[pazar + 'D']; const d = m ? m[kod] : undefined;
+    if (typeof d !== 'number') return el('span', { class: 'dg flat', text: '—' });
+    return el('span', { class: 'dg ' + (d > 0.005 ? 'up' : d < -0.005 ? 'down' : 'flat'), text: (d > 0.005 ? '▲ %' : d < -0.005 ? '▼ %' : '%') + n2(Math.abs(d), 2) });
+  }
+  let sadeceBenim = false;
+  function scrHaber() {
+    const hb = S.haberler || [];
+    if (S.haberId) { const n = hb.find(x => x.id === S.haberId); if (n) return haberDetay(n); if (S.loaded && hb.length) S.haberId = null; }
+    const held = new Set(S.p.pozisyonlar.map(p => String(p.kod).toUpperCase()));
+    const bugun = ymd(new Date()), dun = ymd(new Date(Date.now() - 864e5));
+    const when = (t) => !t ? '' : t.slice(0, 10) === bugun ? 'Today ' + t.slice(11, 16) : t.slice(0, 10) === dun ? 'Yesterday' : trShort(t.slice(0, 10));
+    const chk = el('input', { type: 'checkbox', id: 'sadeceBenim', checked: sadeceBenim, onchange: (e) => { sadeceBenim = e.target.checked; render(); } });
+    const head = card(null, [el('div', { class: 'filt' }, [
+      el('div', {}, [el('div', { style: 'font-weight:700', text: 'Market news' }), el('div', { class: 'small muted', text: 'Compiled from several sources and summarised briefly; with today\'s change for the related stocks' })]),
+      iconBtn('refresh', 'Refresh', 'ghost sm', async () => { await haberleriYukle(); await guncelleTumu(false); })
+    ]), held.size ? el('label', { class: 'chk', for: 'sadeceBenim', style: 'margin-top:12px' }, [chk, el('span', { text: 'Only stories about stocks in my portfolio' })]) : null]);
+    if (!hb.length) return [head, card(null, el('div', { class: 'empty' }, [el('b', { text: S.loaded ? 'No news yet' : 'Loading' }), 'News is read from news.json.']))];
+    let liste = hb.filter(n => n.id && n.baslik);
+    if (sadeceBenim) liste = liste.filter(n => (n.hisseler || []).some(([k]) => held.has(k)));
+    const items = liste.map(n => el('article', { class: 'nitem' }, [
+      el('div', { class: 'when', text: when(n.t) + (n.kaynaklar && n.kaynaklar.length ? ' · ' + n.kaynaklar.map(k => k.ad).filter(Boolean).slice(0, 3).join(', ') : '') }),
+      el('a', { class: 't', href: '#haber-' + n.id, text: n.baslik }),
+      el('p', { class: 'oz', text: n.ozet || '' }),
+      (n.hisseler && n.hisseler.length) ? el('div', { class: 'stk' }, n.hisseler.map(([k, pz]) => el('span', { class: held.has(k) ? 'mine' : '' }, [k, degSpan(k, pz || 'bist')]))) : null
+    ]));
+    return [head, liste.length ? el('div', { class: 'news' }, items) : card(null, el('div', { class: 'empty' }, [el('b', { text: 'No news about your portfolio' }), 'None of your stocks appear in the latest news.'])),
+      el('p', { class: 'small muted', style: 'margin:0;text-align:center', text: 'News texts are short rewrites of the source articles made with AI assistance; not investment advice. Changes come from TradingView (BIST delayed 15 min).' })];
+  }
+  window.addEventListener('hashchange', () => { const id = hashHaber(); S.haberId = id; if (id) S.tab = 'haber'; if (S.onay) { render(); window.scrollTo({ top: 0 }); } });
+  S.haberId = hashHaber(); if (S.haberId) S.tab = 'haber';
+
+  /* ---------- launch consent and legal texts ----------
+     Shown on every launch. Nothing is loaded and no account is touched until the required boxes are ticked.
+     The optional explicit consent (KVKK art. 5 and 9 / GDPR) gates every Claude feature that sends data to Anthropic. */
+  const YASAL_SURUM = 'v1';
+  // Set these two before publishing: they appear in the Terms and the Privacy Notice.
+  const SORUMLU = 'YOUR_NAME (GitHub: github.com/YOUR_USERNAME)';
+  const ILETISIM = 'https://github.com/YOUR_USERNAME/portfolio-notebook/issues';
+  S.onay = false; S.riza = false;
+  const OK = { risk: false, sart: false, privacy: false, riza: false };
+  const onayKaydi = () => { try { return JSON.parse(localStorage.getItem('pd-onay') || 'null'); } catch (e) { return null; } };
+  const onayYaz = () => { try { const k = onayKaydi() || {}; localStorage.setItem('pd-onay', JSON.stringify({ ...(k.surum === YASAL_SURUM ? k : {}), zaman: new Date().toISOString(), surum: YASAL_SURUM, riza: S.riza })); } catch (e) {} };
+  const RISK_BEYAN = 'I understand that the lists and calculations here are not investment advice and are produced by automatic criteria. I accept that the entire risk of any investment I make is mine alone.';
+  const NOT_ADVICE_NOTE = 'The investment information, comments and recommendations here are not investment advice. Investment advisory services are provided by licensed institutions (such as brokerages, portfolio managers and banks) under an advisory agreement between the institution and the client. Comments and recommendations here reflect the personal views of their authors and may not suit your financial situation or your risk and return preferences. Making an investment decision based solely on the information here may therefore not produce results in line with your expectations.';
+
+  /* Starting-point legal texts for a template: have them reviewed for your jurisdiction before you publish. */
+  const DOCS = {
+    risk: { t: 'Risk Disclosure', b: [
+      ['p', 'Portfolio Notebook is a record-keeping and tracking tool. The lists and calculations in it are not investment advice.'],
+      ['h', 'Not investment advice'], ['p', NOT_ADVICE_NOTE],
+      ['p', 'The developer of the app is not a licensed financial institution and does not provide investment advice or portfolio management services.'],
+      ['h', 'How are the calculations made?'],
+      ['ul', [
+        'The texts in the News tab are short rewrites of source articles made with AI assistance; they may contain errors, omissions or outdated information. See the sources for details and accuracy.',
+        'The app does not recommend any stock, fund or other investment. The monthly split is only a calculator that applies the target shares you enter.'
+      ]],
+      ['h', 'Risks of investing'],
+      ['ul', [
+        'Stocks, funds, gold and currencies can lose value; you can lose part or all of the money you invest.',
+        'Past returns do not indicate future returns.',
+        'Prices are fetched automatically from third-party sources; BIST prices are delayed by 15 minutes, fund prices are updated once a day, and outages or errors may occur. For exact values, check your brokerage.',
+        'Commissions, taxes, withholding tax and bid-ask spreads are not included in the calculations.'
+      ]],
+      ['h', 'The decision is yours'], ['p', 'Verify the information yourself before making any transaction and consult a licensed investment adviser if needed. Every investment decision you make, and its consequences, are entirely yours.']
+    ] },
+    sartlar: { t: 'Terms of Use', b: [
+      ['h', '1. Scope'],
+      ['p', 'These terms govern the use of the Portfolio Notebook web app (the "App") between the person using it (the "User") and the person who develops and offers the App free of charge (the "Developer"). By ticking the box on the opening screen you accept these terms. If you do not accept them, do not use the App.'],
+      ['h', '2. What the App does and does not do'],
+      ['ul', [
+        'It records the assets, monthly contributions and value history you enter, and calculates the total value with current prices.',
+        'It does not connect to any brokerage, bank or other financial institution. It does not place orders, move money or ask for account passwords.',
+        'You are responsible for the accuracy of the information you enter.',
+        'It has no connection or partnership with TradingView, TEFAS or the CBRT (TCMB). These names and brands belong to their owners.'
+      ]],
+      ['h', '3. Not investment advice'],
+      ['p', NOT_ADVICE_NOTE],
+      ['p', 'Details are in the Risk Disclosure, which is part of these terms.'],
+      ['h', '4. Account'],
+      ['p', 'You can use the App without an account or with a Google or email account. You are responsible for the security of your account and the confidentiality of your password. You can delete your account and data from the App at any time. The Developer may suspend or delete an account that is used in breach of these terms.'],
+      ['p', 'Pro features (multiple portfolios, transaction log, yearly summary, real return, Excel export and yearly report card) are paid features offered by the Developer; purchase, refund and cancellation terms are shown at the time of purchase. The texts in the News tab are short summaries of source articles written with AI assistance.'],
+      ['h', '5. Your obligations'],
+      ['ul', [
+        'You must be over 18.',
+        'Enter only your own information into the App; do not upload anyone else\'s personal data.',
+        'Your data is kept on your device or in your account. If you use the App without an account, taking regular backups is your responsibility (Account → Download backup).',
+        'You must not overload, break or unlawfully use the App or its price sources.'
+      ]],
+      ['h', '6. Limitation of liability'],
+      ['p', 'The App is free and provided "as is"; uninterrupted or error-free operation is not guaranteed. To the extent permitted by applicable law, the Developer is not liable for investment decisions based on information, lists, comments and suggestions in the App, for price and calculation errors, for outages, or for direct or indirect damages arising from data loss. The Developer\'s liability for intent and gross negligence is reserved.'],
+      ['h', '7. Third-party services'],
+      ['p', 'The App is hosted on GitHub; accounts and account data are kept in Google Firebase; fonts are loaded from Google Fonts. News links open on the websites of the sources. These services are subject to their own terms and privacy policies.'],
+      ['h', '8. Changes'],
+      ['p', 'The Developer may change these terms, change the features of the App or take the App offline. When the terms change, the current version is shown and your confirmation is requested again.'],
+      ['h', '9. Governing law'],
+      ['p', 'These terms are governed by the laws of YOUR_JURISDICTION. Your statutory consumer rights, if you are a consumer, are reserved.'],
+      ['h', '10. Contact'], ['link', ILETISIM]
+    ] },
+    privacy: { t: 'Privacy Notice (KVKK / GDPR)', b: [
+      ['p', 'In line with applicable data protection law (for example the EU GDPR and Turkey\'s KVKK, Law No. 6698), this notice explains how your personal data is processed when you use Portfolio Notebook.'],
+      ['h', 'Data controller'], ['p', SORUMLU + '. For requests and questions:'], ['link', ILETISIM],
+      ['h', 'In short'],
+      ['ul', [
+        'If you use the App without an account, the portfolio details you enter are kept only in the browser storage of your own device. They are not sent to the Developer or to any server.',
+        'If you sign in with an account (Google or email), your portfolio details and email address are stored in Google Firebase, linked to your account, so you can see the same notebook on every device. Under the security rules other users cannot see this data.',
+        'The Developer can technically access account data from the Firebase console. They look only at your request or to fix a fault; they do not sell your data, use it for advertising or share it with anyone.'
+      ]],
+      ['h', 'Data processed'],
+      ['ul', [
+        'Account details: your email address; your first and last name (from your Google account if you sign in with Google, typed by you if you sign up with email); the address of your profile photo if you sign in with Google; the Firebase user ID; account creation and last sign-in time. If you sign up with email, your password is stored irreversibly (hashed) in Firebase; the Developer cannot see it.',
+        'Financial details: asset code and name, quantity, price, average cost, monthly contribution amount, target shares, daily value history.',
+        'Feedback: the message you send and its topic; if you are signed in, your email address and user ID. They are used only to reply to you and to improve the App.',
+        'Technical details: when the page, the price file and fonts are loaded and when you sign in, your IP address and browser details are passed to GitHub and Google servers.',
+        'Consent record: the date of your last confirmation, the text version you confirmed and your explicit consent status (on your device only).'
+      ]],
+      ['h', 'Purposes'],
+      ['p', 'Creating your account and verifying your sign-in, saving your portfolio and syncing it between devices, calculating its value, showing the monthly contribution plan, sending password reset and email verification messages, receiving and answering your feedback, recording your confirmations and keeping the App secure.'],
+      ['h', 'Legal bases'],
+      ['ul', [
+        'Performance of a contract (GDPR Art. 6(1)(b); KVKK Art. 5/2-c): providing your account and the service under the Terms of Use.',
+        'Legitimate interests (GDPR Art. 6(1)(f); KVKK Art. 5/2-f): the security of the App and accounts.',
+        'Consent (GDPR Art. 6(1)(a) and Art. 49; KVKK Art. 5/1 and Art. 9): the explicit consent you give when signing in to store account data on Google servers that may be outside your country.'
+      ]],
+      ['h', 'How data is collected'],
+      ['p', 'You enter the portfolio details yourself. Your account details come from Google if you sign in with Google, and from you if you sign up with email. The value history and consent record are created automatically. Everything is processed electronically.'],
+      ['h', 'Who receives it'],
+      ['ul', [
+        'Google LLC and Google Ireland Ltd. (Firebase Authentication and Cloud Firestore): storing your account and the portfolio data in it. The database is kept in the data-centre region chosen when the Firebase project was created; Google may access it from other countries for support and security.',
+        'GitHub, Inc. (USA): hosting the App and the price file (technical details).',
+        'Google LLC (USA): loading fonts (technical details).'
+      ]],
+      ['p', 'Transfer of account data abroad is based on your explicit consent. Opening an account is not mandatory; if you do not consent you can use the App without an account.'],
+      ['h', 'Retention'],
+      ['p', 'Data on your device stays until you delete it (or clear browser data). Data in your account stays until you delete it or delete your account. With "Delete my account" under Account → Legal texts you can delete your account and all your data at any time; deleted data also disappears from backups once Google\'s backup periods expire.'],
+      ['h', 'Your rights'],
+      ['ul', [
+        'To learn whether your personal data is processed and to request information about it,',
+        'To learn the purpose of processing and whether it is used accordingly,',
+        'To know the third parties it is transferred to, at home or abroad,',
+        'To request correction if it is incomplete or inaccurate,',
+        'To request erasure or destruction under the applicable law,',
+        'To request that corrections and erasures be notified to the parties it was transferred to,',
+        'To object to a result against you arising from analysis by automated systems,',
+        'To claim compensation if you suffer damage from unlawful processing.'
+      ]],
+      ['p', 'You can apply at the contact address above; you will get a free answer within the period set by the applicable law (30 days at most under KVKK). If you find the answer inadequate you can complain to your local data protection authority (in Turkey, the Personal Data Protection Board).']
+    ] },
+    riza: { t: 'Explicit Consent Notice', b: [
+      ['p', 'This consent is optional. If you do not give it, you can keep using the App without an account.'],
+      ['h', 'Storage in your account (Google Firebase)'],
+      ['p', 'Under KVKK Art. 5/1 and Art. 9 and GDPR Art. 6(1)(a) and Art. 49, I give my explicit consent, when I sign in with my account, to my email address and portfolio details (asset codes and names, quantity, price, cost, target shares, monthly contributions, value history) being transferred to and stored on the servers of Google LLC and Google Ireland Ltd. (Firebase), possibly outside my country, so that they are kept in my account and synced between my devices.'],
+      ['h', 'Withdrawal'],
+      ['p', 'To withdraw your consent to storage in your account, use "Delete my account" under Account → Legal texts; your account and data are deleted and you can keep using the App without an account. Withdrawal takes effect from then on.']
+    ] }
+  };
+
+  function docSheet(k) {
+    const d = DOCS[k];
+    const body = el('div', { class: 'yasal' }, [el('div', { class: 'meta', text: 'Version: ' + YASAL_SURUM }), ...d.b.map(([t, v]) =>
+      t === 'h' ? el('h4', { text: v }) : t === 'ul' ? el('ul', {}, v.map(x => el('li', { text: x }))) :
+      t === 'link' ? el('p', {}, [el('a', { href: v, target: '_blank', rel: 'noopener', text: v.replace('https://', '') })]) : el('p', { text: v }))]);
+    const sh = openSheet(d.t, [body, el('button', { class: 'btn ghost', type: 'button', text: 'Close', onclick: () => sh.close() })]);
+  }
+  const lnk = (k, text) => el('button', { class: 'lnk', type: 'button', text: text || DOCS[k].t, onclick: (e) => { e.preventDefault(); e.stopPropagation(); docSheet(k); } });
+
+  function onayScreen() {
+    const mark = el('div', { class: 'mark', 'aria-hidden': 'true', style: 'width:56px;height:56px;border-radius:16px;background:#15241F;display:grid;place-items:center' });
+    mark.innerHTML = '<svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#6E9CF0" stroke-width="2.4" stroke-dasharray="13.14 47.12" stroke-dashoffset="-0.50" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#EA7C62" stroke-width="2.4" stroke-dasharray="13.14 47.12" stroke-dashoffset="-14.64" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#3FBF9C" stroke-width="2.4" stroke-dasharray="13.14 47.12" stroke-dashoffset="-28.77" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#E0B547" stroke-width="2.4" stroke-dasharray="3.71 47.12" stroke-dashoffset="-42.91" transform="rotate(-90 12 12)"/><text x="12.15" y="15.6" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="10.5" fill="#EEF2EF">P</text></svg>';
+    const devam = el('button', { class: 'btn', type: 'button', text: 'I agree, continue' });
+    const sync = () => { devam.disabled = !(OK.risk && OK.sart && OK.privacy); };
+    const kutu = (k, kids, opt) => {
+      const cb = el('input', { type: 'checkbox', id: 'onay-' + k, checked: OK[k], onchange: (e) => { OK[k] = e.target.checked; sync(); } });
+      return el('label', { class: 'chk', for: 'onay-' + k }, [cb, el('span', {}, [...kids, opt ? el('span', { class: 'opt', text: 'Optional' }) : null])]);
+    };
+    devam.addEventListener('click', () => {
+      if (devam.disabled) return;
+      S.onay = true; S.riza = OK.riza; onayYaz();
+      window.scrollTo({ top: 0 }); render(); boot();
+    });
+    sync();
+    const son = onayKaydi();
+    return [el('div', { class: 'onay' }, [
+      mark,
+      el('h1', { text: 'Before you start' }),
+      el('p', { class: 'lead', text: 'We ask for this confirmation at the start of each session; we will not ask again until you sign out or the texts change. Nothing connects to any account and no data is loaded before you confirm.' }),
+      el('div', { class: 'beyan' }, [el('div', { class: 'eb', text: 'Risk statement' }), el('p', { text: RISK_BEYAN })]),
+      el('div', { class: 'onaylar' }, [
+        kutu('risk', ['I have read and accept the risk statement above. Details: ', lnk('risk'), '.']),
+        kutu('sart', ['I am over 18. I have read and accept the ', lnk('sartlar'), '.']),
+        kutu('privacy', ['I have read the ', lnk('privacy'), '.']),
+        STANDALONE ? null : kutu('riza', ['If I use Claude features, I consent to my data being transferred to Anthropic (USA) as described in the ', lnk('riza', 'Explicit Consent Notice'), '.'], true)
+      ]),
+      devam,
+      el('p', { class: 'fine', text: son && son.zaman ? 'Last confirmed: ' + trTime(son.zaman) + ' · Text version ' + YASAL_SURUM : 'Text version ' + YASAL_SURUM })
+    ])];
+  }
+
+  /* Any Claude feature asks for the explicit consent first if it was not given at launch. */
+  function rizaIste(next) {
+    const cb = el('input', { type: 'checkbox', id: 'riza-sonra' });
+    const ok = el('button', { class: 'btn', type: 'button', text: 'I consent, continue', disabled: 'disabled' });
+    cb.addEventListener('change', () => { ok.disabled = !cb.checked; });
+    const sh = openSheet('Explicit consent for Claude', [
+      el('p', { style: 'margin:0', text: 'This feature sends your portfolio details (and the screenshot, if any) to Anthropic (USA) to generate comments. This requires your explicit consent.' }),
+      el('label', { class: 'chk', for: 'riza-sonra' }, [cb, el('span', {}, ['I consent to my data being transferred to Anthropic as described in the ', lnk('riza', 'Explicit Consent Notice'), '.'])]),
+      ok, el('button', { class: 'btn ghost', type: 'button', text: 'Cancel', onclick: () => sh.close() })
+    ]);
+    ok.addEventListener('click', () => { if (!cb.checked) return; S.riza = true; onayYaz(); sh.close(); render(); next(); });
+  }
+
+  async function verileriSil() {
+    if (S.mode === 'bulut' && S.db && S.uid) {
+      for (const x of S.ekl) await portRef().collection('eklemeler').doc(x.id).delete().catch(() => {});
+      for (const x of S.gec) await portRef().collection('gecmis').doc(x.id).delete().catch(() => {});
+      await portRef().delete().catch(() => {});
+    }
+    try { localStorage.removeItem(LS); localStorage.removeItem('pd-giris'); localStorage.removeItem('pd-tab'); } catch (e) {}
+    toast('Your data was deleted'); setTimeout(() => location.reload(), 900);
+  }
+
+  function yasalCard() {
+    const son = onayKaydi();
+    const docs = el('div', { class: 'doclist' }, ['sartlar', 'risk', 'privacy', 'riza'].map(k => el('button', { type: 'button', onclick: () => docSheet(k) }, [el('span', { text: DOCS[k].t }), el('span', { text: 'Read' })])));
+    const rizaBtn = STANDALONE ? null : S.riza
+      ? el('button', { class: 'btn ghost', type: 'button', text: 'Withdraw my explicit consent', onclick: () => { S.riza = false; onayYaz(); render(); toast('Explicit consent withdrawn; Claude features are turned off'); } })
+      : el('button', { class: 'btn ghost', type: 'button', text: 'Give explicit consent for Claude', onclick: () => rizaIste(() => toast('Explicit consent given')) });
+    const silBtn = STANDALONE && FB.user
+      ? el('button', { class: 'btn danger', type: 'button', text: 'Delete my account', onclick: (e) => confirmInline(e.currentTarget, hesabiSil, 'Your account and all data will be deleted. Sure?') })
+      : el('button', { class: 'btn danger', type: 'button', text: S.mode === 'bulut' ? 'Delete my data in the account' : 'Delete my data on this device', onclick: (e) => confirmInline(e.currentTarget, verileriSil, 'All assets and history will be deleted. Sure?') });
+    return card('Legal texts', [docs,
+      el('p', { class: 'small muted', style: 'margin:10px 0 12px', text: 'Confirmed for this session' + (son && son.zaman ? ' (' + trTime(son.zaman) + ')' : '') + (STANDALONE ? (FB.user ? ' · Account: ' + (FB.user.email || 'Google') + (S.rol ? ' (' + ({ sahip: 'Owner', pro: 'Pro' }[S.rol] || S.rol) + ')' : '') : ' · No account') : ' · Explicit consent for Claude: ' + (S.riza ? 'given' : 'not given')) + ' · Version ' + YASAL_SURUM }),
+      el('div', { style: 'display:grid;gap:10px' }, [rizaBtn, silBtn])]);
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    const main = document.getElementById('main');
+    const t = totals();
+    document.getElementById('topTotal').textContent = S.p.pozisyonlar.length ? tl0(t.T) : '—';
+    document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'));
+    const br = document.querySelector('.brand'); if (br) br.textContent = pro() && S.portfoyler.length > 1 ? aktifAd() : 'Portfolio Notebook';
+    const hb = document.getElementById('hesapBtn');
+    if (hb) { const giris = STANDALONE && FB.user; hb.className = 'hesap-btn' + (giris ? ' giris' : ''); hb.textContent = ''; if (giris) hb.textContent = basHarf(); else hb.append(icon('kisi')); hb.title = giris ? 'Signed in: ' + (FB.user.email || '') : 'Not signed in'; hb.setAttribute('aria-label', hb.title); }
+    const a = document.activeElement && document.activeElement.id;
+    if (a && (['tutar', 'kur', 'aylik', 'aiSoru', 'gb-metin'].includes(a) || /^(h-|yanit-)/.test(a))) return;
+    main.textContent = '';
+    if (!S.onay) { document.querySelector('.nav').hidden = true; document.getElementById('top').hidden = true; document.getElementById('banner').hidden = true; main.append(el('div', { class: 'screen' }, onayScreen())); return; }
+    const gate = needsGate();
+    document.querySelector('.nav').hidden = gate; document.getElementById('top').hidden = gate;
+    if (gate) { main.append(el('div', { class: 'screen' }, gateScreen())); return; }
+    if (S.tab === 'yorum') S.tab = 'ozet';
+    const scr = { ozet: scrOzet, varlik: scrVarlik, ay: scrAy, gecmis: scrGecmis, haber: scrHaber, hesap: scrHesap }[S.tab] || scrOzet;
+    main.append(el('div', { class: 'screen' }, scr().filter(Boolean)));
+  }
+
+  document.getElementById('hesapBtn').addEventListener('click', () => { S.tab = 'hesap'; try { localStorage.setItem('pd-tab', 'hesap'); } catch (e) {} render(); window.scrollTo({ top: 0 }); });
+  document.getElementById('nav').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    S.tab = b.dataset.tab; S.calc = null; try { localStorage.setItem('pd-tab', S.tab); } catch (er) {}
+    if (document.activeElement) document.activeElement.blur();
+    render(); window.scrollTo({ top: 0 });
+  });
+  window.addEventListener('scroll', () => document.getElementById('top').classList.toggle('scrolled', window.scrollY > 4), { passive: true });
+
+  if (STANDALONE && 'serviceWorker' in navigator && location.protocol === 'https:') { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
+  { const k = onayKaydi(); if (k && k.surum === YASAL_SURUM) { S.onay = true; S.riza = !!k.riza; boot(); } else render(); }
+})();
+</script>
+
+</body>
+</html>

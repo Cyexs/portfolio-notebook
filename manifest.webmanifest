@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Portfolio Notebook",
+  "short_name": "Portfolio",
+  "description": "A personal portfolio notebook that tracks your holdings, monthly contributions, gold and the USD/TRY rate.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1513",
+  "theme_color": "#15241F",
+  "icons": [
+    { "src": "icons/icon-192-v2.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512-v2.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,80 @@
+# Portfolio Notebook
+
+A single-file progressive web app (PWA) that tracks your stock, fund and gold holdings, monthly contributions and the USD/TRY rate, with prices refreshed hourly by a GitHub Action.
+
+It installs on a phone via "Add to Home Screen" and opens offline. Without an account, data stays in the browser on that device.
+
+> **Tuned for the Turkish market** (TRY, gold coins, USD/TRY, Borsa Istanbul, TEFAS funds), but easy to adapt. Number formatting and decimal-comma input use the `tr-TR` locale (`NUM_LOCALE` in `index.html`); dates are English (`DATE_LOCALE`).
+
+## Features
+
+- Holdings grouped as Global ETF, BIST stock, Lease fund and Gold, with profit/loss per asset and per group
+- Physical gold (gram, quarter, half, full, Republic coin) valued at live open-market prices
+- Monthly contribution tracker and a split calculator based on your own target shares
+- Value history chart, USD and gold-gram equivalents of your portfolio
+- One-button price refresh (USD/TRY, gold, BIST, US stocks/ETFs, TEFAS funds) from `prices.json`
+- News tab that reads `news.json`
+- Backup download and restore (JSON)
+- Optional sign-in (Google or email) with notebooks stored in your own Firebase project
+- Works offline through a service worker; light and dark theme
+
+## Use this template
+
+1. Click **Use this template** on GitHub (or fork the repository) and name your copy, for example `portfolio-notebook`.
+2. Search `index.html` for `YOUR_NAME` and `YOUR_USERNAME` and set `SORUMLU` (data controller) and `ILETISIM` (contact URL). They appear in the Terms of Use and Privacy Notice.
+3. Also replace `YOUR_JURISDICTION` in the Terms of Use. The legal texts are a starting point only; have them reviewed for your jurisdiction before you publish.
+4. Optional: set `CLAUDE_URL` in `index.html` if you host a claude.ai version of the app. It is empty by default and the related button stays hidden.
+
+## Publish with GitHub Pages
+
+1. Create the repository from this template (Public, or Private on a plan that allows Pages).
+2. In the repository open **Settings → Pages**, set *Source* to **Deploy from a branch**, branch **main**, folder **/(root)**, and **Save**.
+3. After a minute or two the app is live at `https://YOUR_USERNAME.github.io/REPOSITORY_NAME/`. Use your own GitHub username and repository name.
+4. Open the **Actions** tab, enable workflows if asked, choose **Update prices** and click **Run workflow**. After that it runs on its own every hour.
+
+## Firebase sign-in (optional)
+
+Without Firebase the app works fully on one device, and the sign-in button is hidden. To let people sign in and keep their notebook in the cloud:
+
+1. In the [Firebase console](https://console.firebase.google.com) create a project (the free Spark plan is enough; turn Google Analytics off).
+2. **Build → Authentication → Get started → Sign-in method**: enable **Google** and **Email/Password**. Under **Settings → Authorized domains** add `YOUR_USERNAME.github.io`.
+3. **Build → Firestore Database → Create database** in production mode, pick a region, then open the **Rules** tab, paste the contents of `firestore.rules` and **Publish**. The rules let each person read and write only their own notebook.
+4. **Project settings → Your apps → Web (`</>`)**: register an app and copy the `firebaseConfig` values.
+5. Copy `firebase-config.example.json` to `firebase-config.json` and fill in the values. The app reads `firebase-config.json`; if the file is missing or still contains `YOUR_...` placeholders, it runs without accounts.
+
+`firebase-config.json` is listed in `.gitignore` so your keys are not committed by accident. These values are a public client configuration (every Firebase web app exposes them); security comes from the Firestore rules in step 3. To deploy on GitHub Pages you must publish the file: remove the line from `.gitignore`, or run `git add -f firebase-config.json`.
+
+Optional roles: a document `roller/{uid}` with the field `rol` set to `sahip` (owner, can read in-app feedback) or `pro` unlocks the Pro tools for that user. Only the Firebase console can write it.
+
+## Price updater
+
+`scripts/update_prices.py` rewrites `prices.json`, and `.github/workflows/prices.yml` runs it on a schedule and commits the result. It uses only the Python standard library.
+
+- **USD/TRY:** daily forex buying rate from the Central Bank of the Republic of Turkey (TCMB / CBRT)
+- **Gold:** spot ounce price (gold-api.com) times the USD/TRY rate gives gram gold; coin prices use fixed open-market ratios, so they can differ slightly from a jeweller's price
+- **Stocks and funds:** Borsa Istanbul and US prices from TradingView (BIST delayed 15 minutes), TEFAS fund prices once a day
+- If a source is unreachable, the previous value of that section is kept
+
+The `prices.json` and `news.json` files in this template are small samples so the app works out of the box; the first workflow run replaces `prices.json` with live data. `news.json` is not generated by the workflow: edit it by hand or fill it from your own job (each item has `id`, `t`, `baslik`, `ozet`, `metin`, `hisseler`, `kaynaklar`). Do not copy third-party article text into it.
+
+GitHub may pause scheduled workflows in repositories with no activity for a long time. If prices stop updating, re-enable the workflow from the **Actions** tab.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole app (HTML, CSS, JavaScript) |
+| `sw.js` | Service worker for offline use |
+| `manifest.webmanifest`, `icons/` | PWA manifest and icons |
+| `prices.json`, `news.json` | Data the app reads |
+| `scripts/update_prices.py`, `.github/workflows/prices.yml` | Price updater |
+| `firestore.rules` | Firestore security rules (optional sign-in) |
+| `firebase-config.example.json` | Template for your own `firebase-config.json` |
+
+## Disclaimer
+
+This is a record-keeping tool, not financial advice. Prices come from third-party sources and may be delayed or wrong; commissions and taxes are not included. Nothing here is an offer or recommendation to buy or sell any security. You are responsible for your own decisions. The project has no affiliation with TradingView, TEFAS, the CBRT or any brokerage.
+
+## License
+
+[MIT](LICENSE)
